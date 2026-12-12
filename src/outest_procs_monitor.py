@@ -24,11 +24,11 @@ def i_am_outest():
 
     OG.I_AM_OUTEST = True
 
-    g.procs_alive = [] # 最外层从主机/proc中读出的。NSpid, start_tick, ns(含各类，但可能无), cmdvec
-    g.procs_heared = D() # 收到过WLOG且WLOG带ready_proc_name, 但由于可能太快结束，不一定被alive捉到，那样就不进入seen. 格式为WLOG的内容
-    g.procs_seen = D() # WLOG收到信息并与alive对比上后的，NSpid(来自alive), 「self_pid, start_tick, pidns(inode) = 必备认证3要素」。可能来自WLOG的pidns_tree, pidns_depth
-    g.procs_wdgsee = D() # 格式同seen, 但只收录需要保活的
-    g.procs_permited = [] # 最外层已取得pidfd并放行的subp名单
+    OG.procs_alive = [] # 最外层从主机/proc中读出的。NSpid, start_tick, ns(含各类，但可能无), cmdvec
+    OG.procs_heared = D() # 收到过WLOG且WLOG带ready_proc_name, 但由于可能太快结束，不一定被alive捉到，那样就不进入seen. 格式为WLOG的内容
+    OG.procs_seen = D() # WLOG收到信息并与alive对比上后的，NSpid(来自alive), 「self_pid, start_tick, pidns(inode) = 必备认证3要素」。可能来自WLOG的pidns_tree, pidns_depth
+    OG.procs_wdgsee = D() # 格式同seen, 但只收录需要保活的
+    OG.procs_permited = [] # 最外层已取得pidfd并放行的subp名单
 
     _logs_should_match_soon = []
 
@@ -67,7 +67,7 @@ def _update_procsalive(): # 只有 最外层 原进程 调用这个函数
     CHK(OG.I_AM_OUTEST, "Only outest can call this, but I_AM_OUTEST is not set")
     alive_new_sshot = _get_alive_new_sshot_from_cg()
     # NOTE 必须 既写本模块内部变量，也更新路径文件内容
-    g.procs_alive = alive_new_sshot # 写模块内部
+    OG.procs_alive = alive_new_sshot # 写模块内部
     _write_procs_info_to_file('alive')
 
 
@@ -95,7 +95,7 @@ def _conv_to_seenproc(proc_name, aliveProc, logItem): # 输入的是一对互相
         # TODO 非原子，要确认是我们要的进程
         pidfd = os.pidfd_open(aliveProc.NSpid[0])
         # TODO
-        g.procs_permited.append(proc_name)
+        OG.procs_permited.append(proc_name)
         _write_procs_info_to_file('permited')
     return D(
         NSpid = aliveProc.NSpid,
@@ -236,7 +236,7 @@ def _add_keyval_to_procs_record(procsType, key, val): # dict, 不包括alive
     CHK(OG.I_AM_OUTEST, "Only outest can call this, but I_AM_OUTEST is not set")
     CHK(procsType in ['seen', 'heared', 'wdgsee'], 'Unknown procsType')
     # NOTE 必须 既写本模块内部变量，也更新路径文件内容
-    getattr(g, 'procs_' + procsType ) [key] = val
+    getattr(OG, 'procs_' + procsType ) [key] = val
     _write_procs_info_to_file(procsType)
 
 
@@ -286,11 +286,11 @@ def _write_procs_info_to_file(procsType):
     CHK(procsType in ['alive', 'seen', 'heared', 'wdgsee', 'permited'], 'Unknown procsType')
     write_to_fd_override(
         globals()['_fd_wr_' + procsType] ,
-        jsondumps_mycompat( getattr(g, 'procs_' + procsType ) )
+        jsondumps_mycompat( getattr(OG, 'procs_' + procsType ) )
     )
 
 
-def outest_wdg(): # 看看那些已经在 g.procs_wdgsee 列表中的进程还存活吗
+def outest_wdg(): # 看看那些已经在 procs_wdgsee 列表中的进程还存活吗
     CHK(OG.I_AM_OUTEST, "Only outest can call this, but I_AM_OUTEST is not set")
     _update_procsalive()
     _get_and_parse_new_wlog()
