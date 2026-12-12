@@ -163,7 +163,7 @@ class OutestProcsMonitor:
                         os.setns(pidfd_seeto, unshrflg(d(mnt=1))) # 在这之后就不可以获得自己的ns或start_tick信息
 
                         ns.user = OG.userns_unpri.usernsino
-                        wlog('subp_start',
+                        wlog('bridge_start',
                              ready_proc_name=bridge_name ,
                              self_pid=mypid,
                              start_tick=start_tick,
