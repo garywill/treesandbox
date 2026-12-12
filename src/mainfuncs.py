@@ -123,9 +123,14 @@ def main(lyrcfg_in):
 
     pid, skp_lyfk = fork(create_socketpair=True, loghead=f'{tlcfg.layer_name} F: ', proc_dispname=tlcfg.layer_name)
     if pid == 0: # 子进程
-        is_outest = None
         if tlcfg.depth == 1:
             set_pdeathsig(signal.SIGTERM) # 最外层的原进程（fork前的进程）退出的话，layer1的fork出来的子进程应该主动退出
+
+        is_outest = None
+
+        if tlcfg.depth == 1: dict.clear(OG)
+        else: CHK( not OG, "OG should be empty here")
+
         return main2(skp_lyfk)
     else: # 父进程
         dict.clear(tlcfg); dict.clear(LG)
@@ -163,10 +168,10 @@ def main2(skp_lyfk):
     if tlcfg.unshare_net:
         bring_lo_up() # 应在unshare net 之后。上面应该已unshare
     if tlcfg.create_userns_unpri:
-        OG.userns_unpri = create_userns_unpri()
+        g.userns_unpri = create_userns_unpri()
     if tlcfg.pasta_args:
-        OG.netns_tun = create_netns_tun( tlcfg.pasta_args )
-        os.setns(OG.netns_tun.pidfd, unshrflg(d(net=1)))
+        g.netns_tun = create_netns_tun( tlcfg.pasta_args )
+        os.setns(g.netns_tun.pidfd, unshrflg(d(net=1)))
     if tlcfg.nftables_rule:
         with tempfile.NamedTemporaryFile( dir=f'{tlcfg.sbxdir_path1}/temp', mode='w', delete=True) as f:
             f.write(tlcfg.nftables_rule)
@@ -278,7 +283,7 @@ def layer_run_subp(cmdvec=None, subp_name=None, start_after=None,
         **(
             d(  close_fds=True,
                 close_keep_fds=[
-                    OG.userns_unpri.usernsfd,
+                    g.userns_unpri.usernsfd,
                     si.file_fds.layerslog_a,
                     si.file_fds.procs_permited,
                     *( [si.subp_log_fds[subp_name]] if subp_name in dict.keys(si.subp_log_fds) else [] ),
@@ -335,8 +340,8 @@ def layer_run_subp(cmdvec=None, subp_name=None, start_after=None,
 
         if not subLayer:
             if not keep_caps:
-                close_3ge_fds(keep_fds=[OG.userns_unpri.usernsfd]) # 已经给它们cloexec=True， 这些再关闭一次更保险
-                os.setns(OG.userns_unpri.usernsfd, unshrflg(d(user=1)))
+                close_3ge_fds(keep_fds=[g.userns_unpri.usernsfd]) # 已经给它们cloexec=True， 这些再关闭一次更保险
+                os.setns(g.userns_unpri.usernsfd, unshrflg(d(user=1)))
                 drop_caps()
 
             execvp(cmdvec[0], cmdvec)

@@ -14,7 +14,7 @@ def daemon_outest():
     i_am_outest()
 
     t0 = time.monotonic()
-    if OG.uc.gui not in ['xpra', 'xpra-weston-xwayland'] :
+    if g.uc.gui not in ['xpra', 'xpra-weston-xwayland'] :
         T = T_ALL_SUBPS_SHOULD_STARTUP_COMPLETE_1
     else:
         T = T_ALL_SUBPS_SHOULD_STARTUP_COMPLETE_2

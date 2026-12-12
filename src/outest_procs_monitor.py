@@ -148,7 +148,7 @@ def _symlink_from_sbxdir_to_in_proc_rootfs(slk_name, to_proc_name, target_in_pro
 def _custom_action_when_procname_seen(proc_name):
     CHK(g.I_AM_OUTEST, "Only outest can call this, but I_AM_OUTEST is not set")
     if proc_name == 'userns_unpri':
-        OG.userns_unpri = get_userns_unpri()
+        g.userns_unpri = get_userns_unpri()
     if proc_name in ['xephyr', 'xwayland', 'xvfb']:
         _symlink_from_sbxdir_to_in_proc_rootfs('x11socket', proc_name, f'/tmp/.X11-unix/X{si.newXId}')
         _symlink_into_sbxdir(f'/tmp/.X11-unix/X{si.newXId}', f'into.{proc_name}.x11socket.link')
@@ -180,7 +180,7 @@ def _check_bridges_condition_and_do(proc_name, bItem):
             ns_seeto   = get_nstypes(f'/proc/{seeto_pid}/ns')
             PID1, _ = fork( proc_dispname='bridge', loghead=bridge_name, cut_stdin=True,
                            close_fds=True,
-                           close_keep_fds=[si.file_fds.layerslog_a, si.file_fds.procs_permited, pidfd_seefrom,  pidfd_seeto, OG.userns_unpri.usernsfd],
+                           close_keep_fds=[si.file_fds.layerslog_a, si.file_fds.procs_permited, pidfd_seefrom,  pidfd_seeto, g.userns_unpri.usernsfd],
                            set_fds_CLOEXEC=True )
             if PID1 == 0: # 第一个子进程.因为之前创建layer1时unshare过，这里已经是与layer1同pidns
                 # TODO 判断其他ns种类，如果不同，也要setns过去
@@ -203,15 +203,15 @@ def _check_bridges_condition_and_do(proc_name, bItem):
                     ns.mnt = ns_seeto.mnt
                     os.setns(pidfd_seeto, unshrflg(d(mnt=1))) # 在这之后就不可以获得自己的ns或start_tick信息
 
-                    ns.user = OG.userns_unpri.usernsino
+                    ns.user = g.userns_unpri.usernsino
                     wlog('bridge_start',
                          ready_proc_name=bridge_name ,
                          self_pid=mypid,
                          start_tick=start_tick,
                          ns=ns,
                     )
-                    close_3ge_fds(keep_fds=[OG.userns_unpri.usernsfd])
-                    os.setns(OG.userns_unpri.usernsfd, unshrflg(d(user=1))) # 在这之后无法setns NOTE 在这之前应该关闭重要fd
+                    close_3ge_fds(keep_fds=[g.userns_unpri.usernsfd])
+                    os.setns(g.userns_unpri.usernsfd, unshrflg(d(user=1))) # 在这之后无法setns NOTE 在这之前应该关闭重要fd
 
 
                     drop_caps(no_textcheck_after_dropcap=True)

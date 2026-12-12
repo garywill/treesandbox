@@ -157,8 +157,8 @@ def init_sbxinfo(): # 仅顶层运行，子容器层不运行。返回的数据�
         si.expected_alive_procs.append(bridge_name)
     si.bridges = bridges
 
-    OG.dyncfg = dyncfg
-    OG.uc = uc
+    g.dyncfg = dyncfg
+    g.uc = uc
     return layer1_cfg
 
 def start_lyrs_recursive_jobs(si, layer1_cfg): # 这是给最外层启动时把layer1_cfg作为cfg传入的
@@ -422,10 +422,10 @@ def make_mnt_fill_sbxdir(si, lyrcfg, call_at_begin=None, call_at_buildfs=None, O
 
         # userconfig.json , dyncfg.json
         with open(f'{si.outest_sbxdir}/userconfig.json', 'w') as f:
-            f.write(json.dumps(OG.uc, indent=2, ensure_ascii=False))
+            f.write(json.dumps(g.uc, indent=2, ensure_ascii=False))
             os.chmod(f.name, 0o444)
         with open(f'{si.outest_sbxdir}/dyncfg.json', 'w') as f:
-            f.write(json.dumps(OG.dyncfg, indent=2, ensure_ascii=False))
+            f.write(json.dumps(g.dyncfg, indent=2, ensure_ascii=False))
             os.chmod(f.name, 0o444)
 
 

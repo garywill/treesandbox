@@ -3,13 +3,13 @@ from heads import *
 def create_netns_tun( pasta_custom_args=[] ):
     os.mkfifo(f'/{tlcfg.sbxdir_path1}/temp/netns_proc_info.fifo')
     pid, skp = fork(create_socketpair=True, loghead=f'{loghead} netns', proc_dispname='pasta runner', cut_stdin=True,
-                    close_fds=True, close_keep_fds=[si.file_fds.layerslog_a, OG.userns_unpri.usernsfd] )
+                    close_fds=True, close_keep_fds=[si.file_fds.layerslog_a, g.userns_unpri.usernsfd] )
     if pid == 0: # 子进程
         if not is_dir_inaccessible('/zrootfs'):
             os.unshare(unshrflg(d(mnt=1)))
             mount('tmpfs', '/zrootfs', 'tmpfs', mntflag_tmpfs, 'mode=000')
             rmt_ro('/zrootfs', mntflag_tmpfs, 'mode=000')
-        os.setns(OG.userns_unpri.usernsfd, unshrflg(d(user=1)))
+        os.setns(g.userns_unpri.usernsfd, unshrflg(d(user=1)))
         drop_caps()
         # 尽管运行pasta前，上面已经通过userns回到了uid=1000，并降权，
         # 但pasta又会创建新容器，其子进程自认uid=0, 且自拥有

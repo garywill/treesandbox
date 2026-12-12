@@ -24,10 +24,10 @@ class ClipboardSyncer():
             log(f'New connection from host to write to sandbox clipboard')
             pid , _ = fork(loghead=f'{loghead}HostWriteSbxClipbd', proc_dispname='clipbd write',
                            close_fds=True, cut_stdin=True,
-                           close_keep_fds=[cls.socket_fromHostLsn.fileno(), OG.userns_unpri.usernsfd],
+                           close_keep_fds=[cls.socket_fromHostLsn.fileno(), g.userns_unpri.usernsfd],
                            )
             if pid == 0: # 子进程：处理客户端
-                os.setns(OG.userns_unpri.usernsfd, unshrflg(d(user=1)))
+                os.setns(g.userns_unpri.usernsfd, unshrflg(d(user=1)))
                 try: cls.handle_client_clipbdFromHostSocket()
                 except Exception as err: log_warn(err)
                 finally: warn_exit('handle_client_clipbdFromHostSocket should have ended its process but did not') #若到这,说明上面未成功退出
@@ -38,10 +38,10 @@ class ClipboardSyncer():
             return
         pid , _ = fork(loghead=f'{loghead}CheckSbxClipbdNewCont', proc_dispname='clipbd read',
                     close_fds=True, cut_stdin=True,
-                    close_keep_fds=[OG.userns_unpri.usernsfd ],
+                    close_keep_fds=[g.userns_unpri.usernsfd ],
                     )
         if pid == 0 : # 子进程：循环从管道读xsel的输出
-            os.setns(OG.userns_unpri.usernsfd, unshrflg(d(user=1)))
+            os.setns(g.userns_unpri.usernsfd, unshrflg(d(user=1)))
             try: cls.sync_from_sandbox_to_host()
             except Exception as err: log_warn(err)
             finally: warn_exit('sync_from_sandbox_to_host should have ended its process but did not')  #若到这,说明上面未成功退出

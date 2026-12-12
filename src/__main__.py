@@ -45,11 +45,11 @@ from userconfig import userconfig
 
 
 # 这里的全局变量只能 dict.clear dict.update ， 不能重新赋值，否则破坏引用
-si = d() # sbxinfo , sandbox info
-tlcfg = d() # thislyr_cfg , this layer config
-OG = d() # outest global dynamic info
-LG = d() # layer global dynamic info
-
+si = d() # sbxinfo , sandbox info (需要暴露给外部查看的）
+OG = d() # outest global dynamic info (仅顶层应该使用)
+LG = d() # layer global dynamic info  （每进入下一层需要清理）
+tlcfg = d() # thislyr_cfg , this layer config （每进入下一层需要清理）
+# g 是可以从顶层传给下一层的
 
 
 
@@ -116,6 +116,7 @@ if __name__ == "__main__":
         dict.clear(LG)
 
         if isinstance(lyrcfg_to_use, dict):
+            CHK( not OG, "OG should be empty here")
             log(f'Sublayer {lyrcfg_to_use.layer_name}')
             set_proc_dispname(lyrcfg_to_use.layer_name)
 
