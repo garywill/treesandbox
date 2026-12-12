@@ -188,14 +188,14 @@ def recursive_lyrs_jobs(si, cfg, parent_cfg, used_layer_names): # cfg：要处�
         cfg.fs = [fsItem for fsItem in cfg.fs if fsItem is not None]
     if cfg.sublayers :
         cfg.sublayers = [sublyr for sublyr in cfg.sublayers if sublyr is not None]
-    if cfg.subprocs :
-        cfg.subprocs = [cmd for cmd in cfg.subprocs if cmd is not None]
-        CHK( cfg.unshare_pid and cfg.unshare_mnt, f"Layer {cfg.layer_name} has subprocs but  unshare_pid + unshare_mnt  not enabled")
-        for subpItem in cfg.subprocs:
-            if subpItem.start_after:
-                subpItem.start_after = [item for item in subpItem.start_after if item is not None]
-    if cfg.subprocs and cfg.sublayers:
-        raise_exit(f"Layer {cfg.layer_name} has both subprocs and sublayers. Not valid config")
+    if cfg.cmpnn_procs :
+        cfg.cmpnn_procs = [cmd for cmd in cfg.cmpnn_procs if cmd is not None]
+        CHK( cfg.unshare_pid and cfg.unshare_mnt, f"Layer {cfg.layer_name} has cmpnn_procs but  unshare_pid + unshare_mnt  not enabled")
+        for cpItem in cfg.cmpnn_procs:
+            if cpItem.start_after:
+                cpItem.start_after = [item for item in cpItem.start_after if item is not None]
+    if cfg.cmpnn_procs and cfg.sublayers:
+        raise_exit(f"Layer {cfg.layer_name} has both cmpnn_procs and sublayers. Not valid config")
     if cfg.envs_unset:
         cfg.envs_unset = [item for item in cfg.envs_unset if item is not None]
     if cfg.envset_grps:
@@ -276,7 +276,7 @@ def recursive_lyrs_jobs(si, cfg, parent_cfg, used_layer_names): # cfg：要处�
         if cfg.sublayers:
             log_warn(f"{cfg.layer_name} is set to start dev_shell or user_shell, its sublayers will be ignored")
             cfg.sublayers = []
-        # if cfg.subprocs and [x for x in cfg.subprocs if x.subp_name == 'mainApp']: # 现在mainApp是由最外层发来的了
+        # if cfg.cmpnn_procs and [x for x in cfg.cmpnn_procs if x.subp_name == 'mainApp']: # 现在mainApp是由最外层发来的了
 
     for sublyr_cfg in (cfg.sublayers or []):
         recursive_lyrs_jobs(si, sublyr_cfg, cfg, used_layer_names)
@@ -304,15 +304,15 @@ def recursive_valid_lyrs(si, layer1_cfg):
         if cfg.is_semitruCmpannLyr:
             CHK(not si.specialLyrs.semitruCmpannLyr, 'Duplicate semitruCmpannLyr found')
             si.specialLyrs.semitruCmpannLyr = cfg.layer_name
-        for subpItem in (cfg.subprocs or [] ):
-            CHK( subpItem.subp_name, f"Subprocess has no subp_name set : {subpItem}")
-            CHK( re.match(r'^[a-zA-Z0-9_-]+$', subpItem.subp_name), f"subp_name can only contain letters, numbers, '-', '_' . This name is invalid: {subpItem.subp_name}" )
-            CHK( len(subpItem.subp_name)<=30, f"subp_name too long, exceeds 30 characters: {subpItem}")
-            CHK( subpItem.subp_name not in used_proc_names, f"Name {subpItem.subp_name} is duplicated")
+        for cpItem in (cfg.cmpnn_procs or [] ):
+            CHK( cpItem.subp_name, f"Subprocess has no subp_name set : {cpItem}")
+            CHK( re.match(r'^[a-zA-Z0-9_-]+$', cpItem.subp_name), f"subp_name can only contain letters, numbers, '-', '_' . This name is invalid: {cpItem.subp_name}" )
+            CHK( len(cpItem.subp_name)<=30, f"subp_name too long, exceeds 30 characters: {cpItem}")
+            CHK( cpItem.subp_name not in used_proc_names, f"Name {cpItem.subp_name} is duplicated")
             for x in resv_name_prefix:
-                CHK( not subpItem.subp_name.startswith(x), f"Subprocess name {subpItem.subp_name} starting with '{x}' is invalid {subpItem}")
-            used_proc_names.append(subpItem.subp_name)
-            si.all_cmpnnprocs.append(subpItem.subp_name)
+                CHK( not cpItem.subp_name.startswith(x), f"Subprocess name {cpItem.subp_name} starting with '{x}' is invalid {cpItem}")
+            used_proc_names.append(cpItem.subp_name)
+            si.all_cmpnnprocs.append(cpItem.subp_name)
 
         if cfg.user_shell: used_proc_names.append('user_shell')
         if cfg.dev_shell: used_proc_names.append('dev_shell')
@@ -329,13 +329,13 @@ def recr_rm_empty_lyr(si, cfg):
         # print(cfg.layer_name)
         have_rmed = False
 
-        cnt_cmds_0 = len(cfg.subprocs or [] )
+        cnt_cmds_0 = len(cfg.cmpnn_procs or [] )
         cnt_sl_0 = len(cfg.sublayers or [] )
         cnt_task_0 = len(cfg.daemon_tasks or [])
-        if cfg.subprocs : cfg.subprocs = [cmd for cmd in cfg.subprocs if cmd is not None]
+        if cfg.cmpnn_procs : cfg.cmpnn_procs = [cmd for cmd in cfg.cmpnn_procs if cmd is not None]
         if cfg.sublayers : cfg.sublayers = [sublyr for sublyr in cfg.sublayers if sublyr and not sublyr.disabled]
         if cfg.daemon_tasks : cfg.daemon_tasks = [task for task in cfg.daemon_tasks if task]
-        cnt_cmds_1 = len(cfg.subprocs or [] )
+        cnt_cmds_1 = len(cfg.cmpnn_procs or [] )
         cnt_sl_1 = len(cfg.sublayers or [] )
         cnt_task_1 = len(cfg.daemon_tasks or [])
 
@@ -344,7 +344,7 @@ def recr_rm_empty_lyr(si, cfg):
         for sublyr_cfg in (cfg.sublayers or [] ):
             if _recr(si, sublyr_cfg):
                 have_rmed = True
-        if not (cfg.sublayers or cfg.subprocs or cfg.daemon_tasks or cfg.user_shell or cfg.dev_shell or cfg.is_mainlyr):
+        if not (cfg.sublayers or cfg.cmpnn_procs or cfg.daemon_tasks or cfg.user_shell or cfg.dev_shell or cfg.is_mainlyr):
             # print('setting' , cfg.layer_name, 'to disable')
             cfg.disabled = True
             have_rmed = True

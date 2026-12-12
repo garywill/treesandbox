@@ -13,7 +13,7 @@ def gen_layer2c(si, uc, dyncfg):
             d(many_op='sbxdir-in-newrootfs', dest='/sbxdir'),
         ],
         is_semitruCmpannLyr=True, # 设layer2c（而非2）为semitruCmpannLyr,因为2c才有unshare_pid
-        subprocs=[
+        cmpnn_procs=[
             d( subp_name='xephyr', cmdvec=["Xephyr",  f":{si.newXId}", '-nolisten', 'local', "-resizeable",  "-ac", '-title', si.sandbox_name,  *dyncfg.xephyr_extra_args]
             ) if uc.gui=='xephyr' else None,
 

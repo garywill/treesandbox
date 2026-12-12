@@ -215,8 +215,8 @@ def main2(skp_lyfk):
     # 以subp启动普通辅助app
     set_3ge_fds_cloexec() # 沙箱启动时设置过，保险再来一次
 
-    for subpItem in (tlcfg.subprocs or [] ) :
-        pid, skp_spfk = layer_run_subp (**subpItem)
+    for cpItem in (tlcfg.cmpnn_procs or [] ) :
+        pid, skp_spfk = layer_run_subp (**cpItem)
         inprepare_children.append((pid, skp_spfk))
 
     #-------------------------------------------
@@ -246,7 +246,7 @@ def main2(skp_lyfk):
     else: # 如果不是 unshare_pid 的 ,这里将结束退出
         sys.exit()
 
-
+# 子层、dev_shell, user_shell, 辅助进程， mainApp, mainApp_x 都通过这个来启动
 def layer_run_subp(cmdvec=None, subp_name=None, start_after=None,
                    keep_caps=False, # True 全部 | False 全丢 | 字符串 部分
                    stdin=None, stdout=None, stderr=None,
