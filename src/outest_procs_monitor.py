@@ -91,7 +91,14 @@ def _aliveproc_and_seenproc_equal(plv, psn): # plv="proc alive" | psn="proc seen
     else: return False
 
 
-def _conv_to_seenproc(aliveProc, logItem): # 输入的是一对互相符合的aliveProc和logItem条目
+def _conv_to_seenproc(proc_name, aliveProc, logItem): # 输入的是一对互相符合的aliveProc和logItem条目
+    CHK(g.I_AM_OUTEST, "Called _conv_to_seenproc() without I_AM_OUTEST set",)
+    if proc_name in si.expected_alive_procs:
+        # TODO 非原子，要确认是我们要的进程
+        pidfd = os.pidfd_open(aliveProc.NSpid[0])
+        # TODO
+        g.procs_permited.append(proc_name)
+        _write_procs_info_to_file('permited')
     return D(
         NSpid = aliveProc.NSpid,
         pidns_tree = logItem.pidns_tree,
@@ -99,6 +106,7 @@ def _conv_to_seenproc(aliveProc, logItem): # 输入的是一对互相符合的al
         start_tick = logItem.start_tick,
         pidns = logItem.ns.pid,
         self_pid = logItem.self_pid,
+        **( d(pidfd = pidfd) if proc_name in si.expected_alive_procs else {} )
     )
 
 
@@ -249,7 +257,7 @@ def _got_a_ready_proc_log(logItem): # 被调用时，说明一个进程有了log
     _add_keyval_to_procs_record('heared', proc_name, logItem)
     # 判断这个进程是否已经在aliveProcs的列表里
     if (aliveProc := _find_alive_proc_matching_logitem(logItem) ):
-        seenProc = _conv_to_seenproc(aliveProc, logItem)
+        seenProc = _conv_to_seenproc(proc_name, aliveProc, logItem)
         _put_proc_into_seenlist(proc_name, seenProc, logItem)
     else: # 不在aliveProcs列表里：1.可能暂时来不及出现，允许等下个周期再出现 2.若已经不是第1个周期，则判断进程死亡
         if proc_name not in si.expected_alive_procs : # 看门狗不用管这个进程
