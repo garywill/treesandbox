@@ -188,7 +188,7 @@ class OutsideServ():
                 shellId = f'{randstr}-{targetLyr}'
                 cmdvec = ['dtach', '-N', f'/sbxdir/temp/shareshell.{shellId}.socket',  *msgObj.run_in_mainLyr_cmdvec ]
                 subp_name = f'shareshell_{shellId}'
-            OutestProcsMonitor.tell_lyr_runsubp(targetLyr,
+            tell_lyr_runsubp(targetLyr,
                 d(
                     cmdvec=cmdvec,
                     workdir     = workdir,

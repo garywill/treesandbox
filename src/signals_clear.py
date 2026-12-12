@@ -24,7 +24,7 @@ def cleanup_outest():
     try_showerr(lambda: Path(f'{si.outest_sbxdir}/EXITING').touch() )
     try_pass(lambda: OutsideServ.skt_OServLsn.close() )
     # if OG and OG.layer1_pid: try_pass(lambda: os.setpgid(OG.layer1_pid, 0) )
-    try_pass(lambda: OutestProcsMonitor.sbx_exit_broadcast())
+    try_pass(lambda: sbx_exit_broadcast())
 
     cleanup_startat = time.monotonic()
     while time.monotonic() <= cleanup_startat+TOUT_OUTEST_CLEANUP_CHILDREN_EXIT:

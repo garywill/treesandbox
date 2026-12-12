@@ -32,6 +32,7 @@ from logprint import *
 from mainfuncs import *
 from netns_tun import *
 from pathfuncs import *
+from outest_procs_monitor import *
 from pidnsleader import *
 from signals_clear import *
 from toolfuncs import *
