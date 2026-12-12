@@ -20,11 +20,17 @@ def gen_layer2c(si, uc, dyncfg):
             d( subp_name='weston', cmdvec=["weston", f"--socket=wayland-{si.newXId}" ,  f"--shell=kiosk", *dyncfg.weston_extra_args]
             ) if uc.gui in ['weston-xwayland', 'xpra-weston-xwayland'] else None,
 
-            d( subp_name='xpraclient', cmdvec=['env', 'XPRA_PASSWORD=abc', 'xpra', *dyncfg.xpra_extra_args, *dyncfg.xpra_client_extra_args,  'attach',f':{si.newXId}'],
+            d( subp_name='xpraclient',
+                cmdvec = [
+                    'env', 'XPRA_PASSWORD=abc',
+                    'xpra', *dyncfg.xpra_extra_args, *dyncfg.xpra_client_extra_args,  'attach',
+                    f':{si.newXId}'
+                ],
                 start_after = [
                     d(waittype='socket-listened', path=f'/tmp/.X11-unix/X{si.newXId}') ,
                     d(waittype='socket-listened', path=f'/run/xpra/{si.hostname}-{si.newXId}')
-            ] ) if uc.gui in ['xpra', 'xpra-weston-xwayland'] else None,
+                ]
+            ) if uc.gui in ['xpra', 'xpra-weston-xwayland'] else None,
 
             d( subp_name='dbusproxy',  cmdvec=['xdg-dbus-proxy', *dyncfg.dbusproxy_argv]
             ) if uc.dbus_session=='filter' else None,

@@ -23,7 +23,16 @@ def gen_layer4c(si, uc, dyncfg):
 
             d( subp_name='xvfb', cmdvec=["Xvfb", "+extension", "GLX", "+extension", "RANDR", "+extension", "RENDER", "+extension", "Composite", "-extension", "DOUBLE-BUFFER", "-nolisten", "tcp", "-nolisten", "local", "-noreset", "-ac",  f":{si.newXId}"] ) if uc.gui=='xpra' else None,
 
-            d( subp_name='xpraserver' ,  cmdvec=['env', 'XPRA_PRIVATE_XAUTH=1', 'env', 'XPRA_PASSWORD=abc', 'xpra', 'start', *dyncfg.xpra_extra_args, *dyncfg.xpra_server_extra_args, f':{si.newXId}'], start_after = [ d(waittype='socket-listened', path=f'/tmp/.X11-unix/X{si.newXId}') ]
+            d( subp_name='xpraserver' ,
+                cmdvec = [
+                    'env', 'XPRA_PRIVATE_XAUTH=1',
+                    'env', 'XPRA_PASSWORD=abc',
+                    'xpra', 'start', *dyncfg.xpra_extra_args, *dyncfg.xpra_server_extra_args,
+                    f':{si.newXId}'
+                ],
+                start_after = [
+                    d(waittype='socket-listened', path=f'/tmp/.X11-unix/X{si.newXId}')
+                ],
             ) if uc.gui in ['xpra', 'xpra-weston-xwayland'] else None,
 
             d( subp_name='dbus_daemon_session', cmdvec=['dbus-daemon',  '--session',  '--address=unix:path=/tmp/dbus-session.socket'] ) if uc.dbus_session=='isolated' else None,
