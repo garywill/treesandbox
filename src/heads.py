@@ -8,6 +8,8 @@ from glob import glob
 shutil.rmtree = None
 
 
+# 层配置和subp条目的start_after的默认等待socket被监听的时间
+T_DFT_WAIT_STARTAFTER_SOCKET = 6
 
 # 多少秒认为所有subp应该启动了，如果没有则认为启动失败，退出沙箱
 # 1- 非xpra  2-xpra

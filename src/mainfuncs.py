@@ -362,8 +362,12 @@ def wait_for_startAfters(arr_startAfter):
     for wait_task in arr_startAfter:
         tt = time.monotonic()
         if wait_task.waittype == 'socket-listened':
+            if not isinstance(wait_task.waittime , (int, float) ):
+                T = T_DFT_WAIT_STARTAFTER_SOCKET
+            else:
+                T = wait_task.waittime
             while not is_unix_socket_listened(wait_task.path):
-                CHK(time.monotonic() <= tt+(6 if OG.uc.gui not in ['xpra', 'xpra-weston-xwayland'] else 40), f'Waited too long, reporting error ( {wait_task} )')
+                CHK(time.monotonic() <= tt+T, f'Waited too long, reporting error ( {wait_task} )')
                 time.sleep(0.1)
 
 
