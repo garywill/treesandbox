@@ -27,8 +27,16 @@ def gen_layer2c(si, uc, dyncfg):
                     f':{si.newXId}'
                 ],
                 start_after = [
-                    d(waittype='socket-listened', waittime=40, path=f'/tmp/.X11-unix/X{si.newXId}') ,
-                    d(waittype='socket-listened', waittime=40, path=f'/run/xpra/{si.hostname}-{si.newXId}')
+                    d(
+                        waittype = 'socket-listened',
+                        waittime = T_WAIT_XPRASERVER_SOCKET,
+                        path = f'/tmp/.X11-unix/X{si.newXId}'
+                    ) ,
+                    d(
+                        waittype = 'socket-listened',
+                        waittime = T_WAIT_XPRASERVER_SOCKET,
+                        path = f'/run/xpra/{si.hostname}-{si.newXId}'
+                    )
                 ]
             ) if uc.gui in ['xpra', 'xpra-weston-xwayland'] else None,
 

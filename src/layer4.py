@@ -14,8 +14,16 @@ def gen_layer4(si, uc, dyncfg):
         ],
 
         start_after = [
-            d(waittype='socket-listened', path=f'/tmp/.X11-unix/X{si.newXId}') if uc.gui in ['xephyr', 'weston-xwayland','xpra', 'xpra-weston-xwayland'] else None,
-            d(waittype='socket-listened', path=f'/tmp/dbus-session.socket') if uc.dbus_session else None,
+            d(
+                waittype = 'socket-listened',
+                path = f'/tmp/.X11-unix/X{si.newXId}',
+                waittime = T_WAIT_XPRASERVER_SOCKET if uc.gui in ['xpra', 'xpra-weston-xwayland'] else None,
+            ) if uc.gui in [ 'xephyr', 'weston-xwayland','xpra', 'xpra-weston-xwayland' ] else None,
+
+            d(
+                waittype='socket-listened',
+                path=f'/tmp/dbus-session.socket'
+            ) if uc.dbus_session else None,
             # TODO 等待icewm, 如果需要
         ],
         # user_shell=True, # 调试用
