@@ -1,7 +1,7 @@
 from heads import *
 
 def create_netns_tun( pasta_custom_args=[] ):
-    os.mkfifo(f'/{tlcfg.sbxdir_path1}/temp/netns_proc_info.fifo')
+    os.mkfifo(f'{tlcfg.sbxdir_path1}/temp/netns_proc_info.fifo')
     pid, skp = fork(create_socketpair=True, loghead=f'{loghead} netns', proc_dispname='pasta runner', cut_stdin=True,
                     close_fds=True, close_keep_fds=[si.file_fds.layerslog_a, g.userns_unpri.usernsfd] )
     if pid == 0: # 子进程
@@ -24,22 +24,25 @@ def create_netns_tun( pasta_custom_args=[] ):
             output["self_pid"] = os.getpid()
             output["ns"] = dict(net=os.stat('/proc/self/ns/net').st_ino, pid=os.stat('/proc/self/ns/pid').st_ino)
             output["start_tick"] = open('/proc/self/stat').read().split(') ')[-1].split(' ')[22-1-2]
-            pathlib.Path('/{tlcfg.sbxdir_path1}/temp/netns_proc_info.fifo').write_text( json.dumps(output) )
+            pathlib.Path('{tlcfg.sbxdir_path1}/temp/netns_proc_info.fifo').write_text( json.dumps(output) )
             os.execvp('sleep', ["{si.sandbox_name}_pasta", 'infinity'])
         '''.strip().splitlines() ])
-        execvp('pasta',  ['pasta', '-f',  '--runas', f'{si.uid}:{si.gid}',
-            *pasta_custom_args,
-            si.pythonbin, '-IBS', '-c', PYCODE
-        ] )
+        with tempfile.NamedTemporaryFile(suffix='.py', dir=f'{tlcfg.sbxdir_path1}/temp', mode='w', delete=True) as f:
+            f.write(PYCODE)
+            f.flush()
+            execvp('pasta',  ['pasta', '-f',  '--runas', f'{si.uid}:{si.gid}',
+                *pasta_custom_args,
+                si.pythonbin, '-IBS', f.name
+            ] )
         warn_exit("exec to be pasta failed")
     else: # 原进程
-        fd_fifo = os.open(f'/{tlcfg.sbxdir_path1}/temp/netns_proc_info.fifo', os.O_RDONLY|os.O_NONBLOCK)
+        fd_fifo = os.open(f'{tlcfg.sbxdir_path1}/temp/netns_proc_info.fifo', os.O_RDONLY|os.O_NONBLOCK)
         ready, _, wrong = select.select([fd_fifo], [], [fd_fifo], 2)
         if wrong: raise_exit('Unknown error while waiting for process info from netns process')
         elif not ready: raise_exit('Timeout while waiting for process info from netns process')
         netns_proc_info = d( json.loads( os.read(fd_fifo, 4096).decode() ) )
         os.close(fd_fifo)
-        Path(f'/{tlcfg.sbxdir_path1}/temp/netns_proc_info.fifo').unlink()
+        Path(f'{tlcfg.sbxdir_path1}/temp/netns_proc_info.fifo').unlink()
 
         for x in [int(x) for x in os.listdir('/proc') if x.isdigit() ]:
             if os.access(f'/proc/{x}/ns', os.R_OK|os.X_OK) : ns_x = get_nstypes(f'/proc/{x}/ns')
