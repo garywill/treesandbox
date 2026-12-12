@@ -115,10 +115,23 @@ def _aliveproc_and_elproc_equal(plv, pel): #plv="proc alive" | pel="proc from ev
 
 def _conv_to_seenproc(proc_name, aliveProc, logItem): # 输入的是一对互相符合的aliveProc和logItem条目
     pidfd = None
+
     if proc_name in si.expected_alive_procs:
-        # TODO 非原子，要确认是我们要的进程
-        pidfd = os.pidfd_open(aliveProc.NSpid[0])
-        # TODO
+        pid = aliveProc.NSpid[0]
+
+        inode1 = os.stat(f'/proc/{pid}').st_ino
+        try: pidfd = os.pidfd_open(pid)
+        except: raise_exit(f'Error trying to open pidfd of subp {proc_name}')
+        inode2 = os.stat(f'/proc/{pid}').st_ino
+        CHK(inode1==inode2, f'inode changed during fetch pidfd of subp {proc_name}')
+
+        pinfo = get_pinfo_by_pidpath(f'/proc/{pid}')
+        CHK( pinfo, f'Could not get proc info during fetch pidfd of subp {proc_name}')
+        CHK( pinfo.ns and pinfo.ns.pid, f'Could not confirm pidns during fetch pidfd of subp {proc_name}')
+        CHK( pinfo.NSpid[-1] == logItem.self_pid, f'self_pid not match during fetch pidfd of subp {proc_name}')
+        CHK( pinfo.start_tick == logItem.start_tick, f'start_tick not match during fetch pidfd of subp {proc_name}')
+        CHK( pinfo.ns.pid == logItem.ns.pid, f'pidns not match during fetch pidfd of subp {proc_name}')
+        # TODO 在子层每个wlog处添加等待确认最外层拿了pidfd
     return D(
         NSpid = aliveProc.NSpid,
         pidns_tree = logItem.pidns_tree,

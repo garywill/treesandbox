@@ -41,9 +41,12 @@ def create_userns_unpri():
 
 def get_userns_unpri(): # userns_unpri 是由layer2建立的，outest/layer1F 可能需要从/proc中获取其userns作为fd
     CHK( am_i_outest() or (tlcfg.depth==1 and os.getpid()==1), "Only outest or layer1 can call this")
+
     p_userns_unpri = get_procs_seen()['userns_unpri']
+
     if am_i_outest():      pid = p_userns_unpri.NSpid[0]
     elif tlcfg.depth==1 and os.getpid()==1: pid = p_userns_unpri.NSpid[1]
+
     inode1 = os.stat(f'/proc/{pid}').st_ino
     result = D(
         pidns_tree = p_userns_unpri.pidns_tree,
@@ -53,5 +56,6 @@ def get_userns_unpri(): # userns_unpri 是由layer2建立的，outest/layer1F �
     )
     inode2 = os.stat(f'/proc/{pid}').st_ino
     CHK(inode1==inode2, 'The inode of the user_unpri process changed during get_userns_unpri()')
+
     return result
 
