@@ -63,8 +63,13 @@ def am_i_outest():
         return True
     else: return False
 
+def non_outest():
+    for name in list(globals().keys()):
+        if name.startswith('_') and not name.startswith('__'):
+            del globals() [name]
+
+
 def _get_alive_new_sshot_from_cg() -> list:
-    CHK( am_i_outest(), "Only outest can call this")
     ps_sshot = []
     for pid in Path(f'{si.CG_SBX}/cgroup.procs').read_text().splitlines():
         if ( p_full_info := get_pinfo_by_pidpath(f'/proc/{pid}') ):
@@ -73,7 +78,6 @@ def _get_alive_new_sshot_from_cg() -> list:
 
 
 def _update_procsalive(): # 只有 最外层 原进程 调用这个函数
-    CHK( am_i_outest(), "Only outest can call this")
     alive_new_sshot = _get_alive_new_sshot_from_cg()
     # NOTE 必须 既写本模块内部变量，也更新路径文件内容
     OG.procs_alive = alive_new_sshot # 写模块内部
@@ -99,7 +103,6 @@ def _aliveproc_and_seenproc_equal(plv, psn): # plv="proc alive" | psn="proc seen
 
 
 def _conv_to_seenproc(proc_name, aliveProc, logItem): # 输入的是一对互相符合的aliveProc和logItem条目
-    CHK( am_i_outest(), "Only outest can call this")
     pidfd = None
     if proc_name in si.expected_alive_procs:
         # TODO 非原子，要确认是我们要的进程
@@ -137,14 +140,12 @@ def tell_lyr_runsubp(lyrname, subpItem):
 
 
 def _symlink_into_sbxdir(dest, file_in_sbxdir): # 创建软链，从外部，链到本沙箱实例目录内的文件
-    CHK( am_i_outest(), "Only outest can call this")
     linkto = napath(f'{si.outest_sbxdir}/{file_in_sbxdir}')
     CHK( not Path(linkto).is_dir(), f'For safety, linking to directories is not allowed')
     symlink(linkto, dest)
 
 
 def _symlink_from_sbxdir_to_in_proc_rootfs(slk_name, to_proc_name, target_in_proc_rootfs): # 创建软链，从本沙箱实例目录内, 链到本沙箱的进程的 rootfs 里的某文件
-    CHK( am_i_outest(), "Only outest can call this")
     pid = get_procs_seen()[to_proc_name].NSpid[0]
     real_linkto = napath(f'/proc/{pid}/root/{target_in_proc_rootfs}')
     CHK( not Path(real_linkto).is_dir(), f'For safety, linking to directories is not allowed')
@@ -152,7 +153,6 @@ def _symlink_from_sbxdir_to_in_proc_rootfs(slk_name, to_proc_name, target_in_pro
 
 
 def _custom_action_when_procname_seen(proc_name):
-    CHK( am_i_outest(), "Only outest can call this")
     if proc_name == 'userns_unpri':
         g.userns_unpri = get_userns_unpri()
     if proc_name in ['xephyr', 'xwayland', 'xvfb']:
@@ -241,7 +241,6 @@ def _find_alive_proc_matching_logitem(elp):
 
 
 def _add_keyval_to_procs_record(procsType, key, val): # dict, 不包括alive
-    CHK( am_i_outest(), "Only outest can call this")
     CHK(procsType in ['seen', 'heared', 'wdgsee'], 'Unknown procsType')
     # NOTE 必须 既写本模块内部变量，也更新路径文件内容
     getattr(OG, 'procs_' + procsType ) [key] = val
@@ -290,7 +289,6 @@ def _get_and_parse_new_wlog():
 
 
 def _write_procs_info_to_file(procsType):
-    CHK( am_i_outest(), "Only outest can call this")
     CHK(procsType in ['alive', 'seen', 'heared', 'wdgsee'], 'Unknown procsType')
     write_to_fd_override(
         globals()['_fd_wr_' + procsType] ,

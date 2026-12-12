@@ -129,7 +129,7 @@ def main(lyrcfg_in):
 
         is_outest = None
 
-        if tlcfg.depth == 1: dict.clear(OG) ; OG.be_rdonly()
+        if tlcfg.depth == 1: dict.clear(OG) ; OG.be_rdonly() ; non_outest()
         else: CHK( not OG, "OG should be empty here")
 
         return main2(skp_lyfk)
