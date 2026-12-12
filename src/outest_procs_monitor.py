@@ -77,11 +77,22 @@ def _get_alive_new_sshot_from_cg() -> list:
     return ps_sshot
 
 
+_t_last_update_alive = 0
 def _update_procsalive(): # 只有 最外层 原进程 调用这个函数
+    global _t_last_update_alive
     alive_new_sshot = _get_alive_new_sshot_from_cg()
     # NOTE 必须 既写本模块内部变量，也更新路径文件内容
     OG.procs_alive = alive_new_sshot # 写模块内部
     _write_procs_info_to_file('alive')
+    _t_last_update_alive = time.monotonic()
+    # log('force update')
+
+def _loose_update_procsalive():
+    if  time.monotonic() > _t_last_update_alive + T_ITV_IDLE_UPDATE_ALIVE_PROCS:
+        # log('loose update')
+        _update_procsalive()
+
+
 
 
 def _aliveproc_and_elproc_equal(plv, pel): #plv="proc alive" | pel="proc from event log"
@@ -277,7 +288,10 @@ def _got_a_ready_proc_log(logItem): # 被调用时，说明一个进程有了log
 
 def _get_and_parse_new_wlog():
     new_logs = WlogReader.readnew()
-    for logItem in (_logs_should_match_soon + new_logs):
+    logs_to_proceed = _logs_should_match_soon + new_logs
+    if len(logs_to_proceed) > 0:
+        _update_procsalive()
+    for logItem in logs_to_proceed:
         logItem = dn(logItem)
 
         if logItem.event == 'error':
@@ -298,8 +312,8 @@ def _write_procs_info_to_file(procsType):
 
 def outest_wdg(): # 看看那些已经在 procs_wdgsee 列表中的进程还存活吗
     CHK( am_i_outest(), "Only outest can call this")
-    _update_procsalive()
     _get_and_parse_new_wlog()
+    _loose_update_procsalive() # TODO 必须还要实现对pidfd的poll,否则对进程退出的响应太慢了现在
     for proc_name, psn in dict.items(get_procs_wdgsee()):
         for plv in get_procs_alive():
             if _aliveproc_and_seenproc_equal(plv, psn):

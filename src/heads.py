@@ -23,6 +23,8 @@ T_WAIT_XPRASERVER_SOCKET = 40
 PERIOD_PIDNSLEADER_LOOP = 0.2
 # outest daemon的循环间隔
 PERIOD_OUTEST_LOOP = 0.2
+# outest空闲时更新alive进程列表的时间间隔
+T_ITV_IDLE_UPDATE_ALIVE_PROCS = 2
 
 # 剪贴板操作超时时间
 TOUT_CLIPBD = 0.5
