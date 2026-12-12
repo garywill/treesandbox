@@ -7,6 +7,8 @@ from pathlib import Path
 from glob import glob
 shutil.rmtree = None
 
+
+
 # 多少秒认为所有subp应该启动了，如果没有则认为启动失败，退出沙箱
 # 1- 非xpra  2-xpra
 T_ALL_SUBPS_SHOULD_STARTUP_COMPLETE_1 = 10
@@ -22,3 +24,21 @@ TOUT_CLIPBD = 0.5
 # 剪贴板任务间隔（ NOTE 间隔要够大，比其超时时间大）
 T_CLIPBD_ITV = 1.5
 
+
+# 最外层退出清理时，给多少时间等待子进程正常退出
+TOUT_OUTEST_CLEANUP_CHILDREN_EXIT = 5
+# PIDNSLEADER 退出清理时，给多少秒（必须是整数）等待子进程正常退出
+TOUT_PIDNSLEADER_CLEANUP_CHILDREN_EXIT = 3
+
+
+# 探测可能的要复用的实例时，允许多长时间让一个正在启动的旧实例创建 OServ.socket
+T_RUNNING_INSTANCE_BOOT_1 = 1.5
+# 探测可能的要复用的实例时，允许多长时间让一个正在启动的旧实例开始监听它自己的OServ.socket
+T_RUNNING_INSTANCE_BOOT_2 = 1
+# 探测可能的要复用的实例时，允许多长时间让一个正在运行的旧实例回复我们的消息
+T_RUNNING_INSTANCE_REPLY = 3
+# 要复用旧实例时，允许多长时间等待 shellsocket.link
+T_RUNNING_INSTANCE_SHELLSOCKETLINK = 2
+
+# OutsideServ 允许外部连接多久无消息
+TOUT_EXT_CONN_NO_MESSAGE = 60

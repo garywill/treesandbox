@@ -27,7 +27,7 @@ def cleanup_outest():
     try_pass(lambda: OutestProcsMonitor.sbx_exit_broadcast())
 
     cleanup_startat = time.monotonic()
-    while time.monotonic() <= cleanup_startat+5:
+    while time.monotonic() <= cleanup_startat+TOUT_OUTEST_CLEANUP_CHILDREN_EXIT:
         time.sleep(0.1)
         if not exist_childtree() : break
     else: log_warn('Child processes did not exit within timeout. Sandbox management process exiting first')
@@ -78,7 +78,7 @@ def cleanup_pidnsleader():
     atexit._clear()
     if not isMeThatRegedCleanup(): return
     if os.getpid() != 1 : log_warn("pid != 1. Only the leader process should run this cleanup function"); return
-    for u in range(3):
+    for u in range(TOUT_PIDNSLEADER_CLEANUP_CHILDREN_EXIT):
         if not exist_childtree(): break
         os.kill(-1, signal.SIGTERM)
         for i in range(10):

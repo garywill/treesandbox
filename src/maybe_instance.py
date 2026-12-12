@@ -22,7 +22,7 @@ def maybe_sendto_running_instance(reusefg):
             continue
 
         tmp_t = time.monotonic()
-        while time.monotonic() <= tmp_t+1.5 and is_still_alive(dirname): # 允许那个实例2s的时间建立OutsideServ的socket文件
+        while time.monotonic() <= tmp_t+T_RUNNING_INSTANCE_BOOT_1 and is_still_alive(dirname): # 允许那个实例一些的时间建立OutsideServ的socket文件
             if is_socket(f'{si.PTMP}/{dirname}/OServ.socket'):
                 break
             time.sleep(0.1)
@@ -36,7 +36,7 @@ def maybe_sendto_running_instance(reusefg):
 
         tmp_t = time.monotonic()
         sock_estb = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET)
-        while time.monotonic() <= tmp_t+1 and is_still_alive(dirname): # 允许那个实例1s的时间开始监听那个它自己已经创建的socket
+        while time.monotonic() <= tmp_t+T_RUNNING_INSTANCE_BOOT_2 and is_still_alive(dirname): # 允许那个实例一些时间开始监听那个它自己已经创建的socket
             try:
                 sock_estb.connect(f'{si.PTMP}/{dirname}/OServ.socket')
                 break
@@ -72,7 +72,7 @@ def maybe_sendto_running_instance(reusefg):
     except Exception as err:
         warn_exit(f'Error: Failed to send message to found instance {err}')
 
-    ready, _, wrong = select.select([sock_estb], [], [sock_estb], 3)  # 阻塞检查
+    ready, _, wrong = select.select([sock_estb], [], [sock_estb], T_RUNNING_INSTANCE_REPLY)  # 阻塞检查
     if wrong:
         warn_exit(f'Error while waiting for reply, possibly timeout or unknown error')
     elif not ready:
@@ -93,7 +93,7 @@ def maybe_sendto_running_instance(reusefg):
                         warn_exit('Did not receive shareshell_ process name')
                     linkfile = f'{si.PTMP}/{chosen_instance}/into.{shareShellSubpName}.shellsocket.link'
                     t0 = time.monotonic()
-                    while time.monotonic() <= t0 + 2:
+                    while time.monotonic() <= t0 + T_RUNNING_INSTANCE_SHELLSOCKETLINK:
                         if os.path.exists(linkfile) : break
                     else: warn_exit(f'Timeout waiting for target of link file {linkfile}')
                     print('...\n' * os.get_terminal_size().lines)
@@ -147,7 +147,7 @@ class OutsideServ():
                     # log("External connection closed (recv returned empty)") # 发完消息正常断开
                     cls.close_conn(connItem)
             else: # 无消息
-                if connItem.last_tick + 60 < time.monotonic():
+                if connItem.last_tick + TOUT_EXT_CONN_NO_MESSAGE < time.monotonic():
                     log_warn("External connection timed out (no messages), closing")
                     cls.close_conn(connItem)
 
