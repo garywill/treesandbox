@@ -200,6 +200,7 @@ def main2(skp_lyfk):
     for sublyr_cfg in (tlcfg.sublayers or []):
         pid, skp_spfk = layer_run_subp( subp_name=sublyr_cfg.layer_name )
         if pid == 0:
+            dict.clear(tlcfg) ; dict.clear(LG)
             return sublyr_cfg # 让main2()返回，准备开始下一层
         inprepare_children.append((pid, skp_spfk)) # 原进程才需要pid和skp_spfk
 

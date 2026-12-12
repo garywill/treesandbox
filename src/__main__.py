@@ -112,8 +112,7 @@ if __name__ == "__main__":
 
     lyrcfg_to_use = 'wait-for-ready'
     while lyrcfg_to_use:
-        dict.clear(tlcfg)
-        dict.clear(LG)
+        dict.clear(tlcfg) ; dict.clear(LG)
 
         if isinstance(lyrcfg_to_use, dict):
             CHK( not OG, "OG should be empty here")
