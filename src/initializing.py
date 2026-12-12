@@ -440,14 +440,12 @@ def make_mnt_fill_sbxdir(si, lyrcfg, call_at_begin=None, call_at_buildfs=None, O
             procs_seen = make_file_get_fd('procs.seen.json', os.O_RDONLY|os.O_CREAT, 0o644),
             procs_heared = make_file_get_fd('procs.heared.json', os.O_RDONLY|os.O_CREAT, 0o644),
             procs_wdgsee = make_file_get_fd('procs.wdgsee.json', os.O_RDONLY|os.O_CREAT, 0o644),
-            procs_permited = make_file_get_fd('procs.permited.json', os.O_RDONLY|os.O_CREAT, 0o644),
         ) )
 
         Path(f'{si.outest_sbxdir}/procs.alive.json').write_text("[]")
         Path(f'{si.outest_sbxdir}/procs.seen.json').write_text("{}")
         Path(f'{si.outest_sbxdir}/procs.heared.json').write_text("{}")
         Path(f'{si.outest_sbxdir}/procs.wdgsee.json').write_text("{}")
-        Path(f'{si.outest_sbxdir}/procs.permited.json').write_text("[]")
 
         si.subp_log_fds = D()
         for pn in si.all_cmpnnprocs:

@@ -12,14 +12,13 @@ _fd_wr_alive = None
 _fd_wr_seen = None
 _fd_wr_heared = None
 _fd_wr_wdgsee = None
-_fd_wr_permited = None
 
 _oPaSkts = None
 
 
 def i_am_outest():
     global _logs_should_match_soon
-    global _fd_wr_alive, _fd_wr_seen, _fd_wr_heared, _fd_wr_wdgsee, _fd_wr_permited
+    global _fd_wr_alive, _fd_wr_seen, _fd_wr_heared, _fd_wr_wdgsee
     global _oPaSkts
 
     OG.I_AM_OUTEST = True
@@ -28,7 +27,6 @@ def i_am_outest():
     OG.procs_heared = D() # 收到过WLOG且WLOG带ready_proc_name, 但由于可能太快结束，不一定被alive捉到，那样就不进入seen. 格式为WLOG的内容
     OG.procs_seen = D() # WLOG收到信息并与alive对比上后的，NSpid(来自alive), 「self_pid, start_tick, pidns(inode) = 必备认证3要素」。可能来自WLOG的pidns_tree, pidns_depth
     OG.procs_wdgsee = D() # 格式同seen, 但只收录需要保活的
-    OG.procs_permited = [] # 最外层已取得pidfd并放行的subp名单
 
     _logs_should_match_soon = []
 
@@ -36,7 +34,6 @@ def i_am_outest():
     _fd_wr_seen = os.open(f'{si.outest_sbxdir}/procs.seen.json', os.O_WRONLY)
     _fd_wr_heared = os.open(f'{si.outest_sbxdir}/procs.heared.json', os.O_WRONLY)
     _fd_wr_wdgsee = os.open(f'{si.outest_sbxdir}/procs.wdgsee.json', os.O_WRONLY)
-    _fd_wr_permited = os.open(f'{si.outest_sbxdir}/procs.permited.json', os.O_WRONLY)
 
     _oPaSkts = d()
     for lyrn, fdpair in dict.items(si.oSkt_fds):
@@ -91,12 +88,11 @@ def _aliveproc_and_seenproc_equal(plv, psn): # plv="proc alive" | psn="proc seen
 
 def _conv_to_seenproc(proc_name, aliveProc, logItem): # 输入的是一对互相符合的aliveProc和logItem条目
     CHK(OG.I_AM_OUTEST, "Called _conv_to_seenproc() without I_AM_OUTEST set",)
+    pidfd = None
     if proc_name in si.expected_alive_procs:
         # TODO 非原子，要确认是我们要的进程
         pidfd = os.pidfd_open(aliveProc.NSpid[0])
         # TODO
-        OG.procs_permited.append(proc_name)
-        _write_procs_info_to_file('permited')
     return D(
         NSpid = aliveProc.NSpid,
         pidns_tree = logItem.pidns_tree,
@@ -104,7 +100,7 @@ def _conv_to_seenproc(proc_name, aliveProc, logItem): # 输入的是一对互相
         start_tick = logItem.start_tick,
         pidns = logItem.ns.pid,
         self_pid = logItem.self_pid,
-        **( d(pidfd = pidfd) if proc_name in si.expected_alive_procs else {} )
+        pidfd = pidfd,
     )
 
 
@@ -178,7 +174,7 @@ def _check_bridges_condition_and_do(proc_name, bItem):
             ns_seeto   = get_nstypes(f'/proc/{seeto_pid}/ns')
             PID1, _ = fork( proc_dispname='bridge', loghead=bridge_name, cut_stdin=True,
                            close_fds=True,
-                           close_keep_fds=[si.file_fds.layerslog_a, si.file_fds.procs_permited, pidfd_seefrom,  pidfd_seeto, g.userns_unpri.usernsfd],
+                           close_keep_fds=[si.file_fds.layerslog_a, si.file_fds.procs_wdgsee, pidfd_seefrom,  pidfd_seeto, g.userns_unpri.usernsfd],
                            set_fds_CLOEXEC=True )
             if PID1 == 0: # 第一个子进程.因为之前创建layer1时unshare过，这里已经是与layer1同pidns
                 # TODO 判断其他ns种类，如果不同，也要setns过去
@@ -283,7 +279,7 @@ def _get_and_parse_new_wlog():
 
 def _write_procs_info_to_file(procsType):
     CHK(OG.I_AM_OUTEST, "Only outest can call this, but I_AM_OUTEST is not set")
-    CHK(procsType in ['alive', 'seen', 'heared', 'wdgsee', 'permited'], 'Unknown procsType')
+    CHK(procsType in ['alive', 'seen', 'heared', 'wdgsee'], 'Unknown procsType')
     write_to_fd_override(
         globals()['_fd_wr_' + procsType] ,
         jsondumps_mycompat( getattr(OG, 'procs_' + procsType ) )

@@ -285,7 +285,7 @@ def layer_run_subp(cmdvec=None, subp_name=None, start_after=None,
                 close_keep_fds=[
                     g.userns_unpri.usernsfd,
                     si.file_fds.layerslog_a,
-                    si.file_fds.procs_permited,
+                    si.file_fds.procs_wdgsee,
                     *( [si.subp_log_fds[subp_name]] if subp_name in dict.keys(si.subp_log_fds) else [] ),
                 ]
         ) if not subLayer and not keep_caps else {} )

@@ -107,9 +107,7 @@ def get_procs_wdgsee():
     if OG.I_AM_OUTEST:  return OG.procs_wdgsee
     else: return D_cont_dn(read_all_from_fd_then_jsonloads(si.file_fds.procs_wdgsee) )
 
-def get_procs_permited() -> list:
-    if OG.I_AM_OUTEST:  return OG.procs_permited
-    else: return [x for x in read_all_from_fd_then_jsonloads(si.file_fds.procs_permited) ]
+
 
 
 

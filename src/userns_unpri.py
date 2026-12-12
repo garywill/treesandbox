@@ -3,7 +3,7 @@ from heads import *
 
 def create_userns_unpri():
     pid, skp = fork(create_socketpair=True, loghead=f'{loghead} userns', proc_dispname='unpri userns', cut_stdin=True,
-                    close_fds=True, close_keep_fds=[si.file_fds.layerslog_a, si.file_fds.procs_permited] )
+                    close_fds=True, close_keep_fds=[si.file_fds.layerslog_a, si.file_fds.procs_wdgsee] )
     if pid == 0: # 子进程
         if not is_dir_inaccessible('/zrootfs'):
             os.unshare(unshrflg(d(mnt=1)))
