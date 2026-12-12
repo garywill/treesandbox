@@ -123,10 +123,12 @@ def main(lyrcfg_in):
 
     pid, skp_lyfk = fork(create_socketpair=True, loghead=f'{tlcfg.layer_name} F: ', proc_dispname=tlcfg.layer_name)
     if pid == 0: # 子进程
+        is_outest = None
         if tlcfg.depth == 1:
             set_pdeathsig(signal.SIGTERM) # 最外层的原进程（fork前的进程）退出的话，layer1的fork出来的子进程应该主动退出
         return main2(skp_lyfk)
     else: # 父进程
+        dict.clear(tlcfg); dict.clear(LG)
 
         # if tlcfg.uid_map_as_user and tlcfg.depth > 1: # 已删除 map_as_user 的功能
         skp_lyfk.close()

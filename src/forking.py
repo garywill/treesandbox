@@ -29,6 +29,7 @@ def fork(cut_stdin=False, create_socketpair=False, loghead=None, proc_dispname=N
     if pid == 0 : # 子进程
         unreg_cleanup_func()
         unregister_sig_handlers()
+        g.I_AM_OUTEST = False
         if close_fds:
             if create_socketpair: close_keep_fds += [sktpair._skt_chd.fileno() ]
             close_3ge_fds(keep_fds=close_keep_fds)
