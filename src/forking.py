@@ -30,6 +30,7 @@ def fork(cut_stdin=False, create_socketpair=False, loghead=None, proc_dispname=N
         unreg_cleanup_func()
         unregister_sig_handlers()
         if 'I_AM_OUTEST' in dict.keys(OG): del OG.I_AM_OUTEST
+        if 'outest_identity' in dict.keys(OG): del OG.outest_identity
         if close_fds:
             if create_socketpair: close_keep_fds += [sktpair._skt_chd.fileno() ]
             close_3ge_fds(keep_fds=close_keep_fds)
