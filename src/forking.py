@@ -108,8 +108,8 @@ def set_fd_keep_on_exec(fd:int, keep:bool):
 
 
 def get_all_3ge_fds() -> list:
-    CHK( os.fstat(si.fdnull).st_ino == os.stat('/dev/null').st_ino, 'si.fdnull st_ino does not match /dev/null')
-    CHK( os.fstat(si.fdnull).st_dev == os.stat('/dev/null').st_dev, 'si.fdnull st_dev does not match /dev/null')
+    CHK( os.fstat(g.fdnull).st_ino == os.stat('/dev/null').st_ino, 'g.fdnull st_ino does not match /dev/null')
+    CHK( os.fstat(g.fdnull).st_dev == os.stat('/dev/null').st_dev, 'g.fdnull st_dev does not match /dev/null')
     soft_limit, _ = resource.getrlimit(resource.RLIMIT_NOFILE)
     result = []
     for fd in range(3, soft_limit): # 可以包括fdnull自己，因为dup2自己也没问题
@@ -139,7 +139,7 @@ def close_3ge_fds(keep_fds=[] ):
             continue
         # log(f'Closing {fd=}')
         try:
-            os.dup2(si.fdnull, fd) # 不用os.close
+            os.dup2(g.fdnull, fd) # 不用os.close
             set_fd_keep_on_exec(fd, False)
         except OSError as e:
             # 9 错误 EBADF 错误表示可能已关闭 （Bad file descriptor）

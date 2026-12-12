@@ -72,7 +72,7 @@ def drop_caps(no_textcheck_after_dropcap=False):
     capset_clear(eff=False , prm=True, inh=True,  doprint=show_clear_result)
     amb_clear(doprint=show_clear_result)
     set_nonewpriv(doprint=show_clear_result)
-    bnd_clear(si.BND_MAX,  doprint=show_clear_result)
+    bnd_clear(g.BND_MAX,  doprint=show_clear_result)
     capset_clear(eff=True, prm=True, inh=True,  doprint=show_clear_result)
 
     # ------验证------------
@@ -80,7 +80,7 @@ def drop_caps(no_textcheck_after_dropcap=False):
     # libc验证 no_new_privs
     CHK( libc.prctl(PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0) == 1, 'noNewPrivs clear verification failed')
     # libc验证 bounding set
-    for cap_id in range(si.BND_MAX +1): # 内核只支持0~40
+    for cap_id in range(g.BND_MAX +1): # 内核只支持0~40
         CHK( libc.prctl(PR_CAPBSET_READ, cap_id, 0, 0, 0) == 0, f'cap_id {cap_id} capability drop failed')
 
     if no_textcheck_after_dropcap:

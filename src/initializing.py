@@ -61,7 +61,9 @@ def init_sbxinfo(): # 仅顶层运行，子容器层不运行。返回的数据�
     fdnull = os.open("/dev/null", os.O_PATH)
     CHK(fdnull>=3, 'fdnull must >=3')
     set_fd_keep_on_exec(fdnull, False)
-    si.fdnull = fdnull
+    g.fdnull = fdnull
+
+    g.BND_MAX = int(Path('/proc/sys/kernel/cap_last_cap').read_text())
 
     # 从外部(linux host)启动沙箱的原本用户信息
     uid = os.getuid()
@@ -124,14 +126,13 @@ def init_sbxinfo(): # 仅顶层运行，子容器层不运行。返回的数据�
     CG_TSBXS = f'{CG_HOSTUSER}/tsbxs.slice'
     CHK( os.access(CG_HOSTUSER, os.W_OK), f"The directory {CG_HOSTUSER} does not exist or is not writable")
 
-    BND_MAX = int(Path('/proc/sys/kernel/cap_last_cap').read_text())
     pythonbin = sys.executable
 
     dyncfg = gen_dynamic_cfg(si, uc) # NOTE
     if 'newXId' in dict.keys(dyncfg): newXId = dyncfg.newXId
 
     si.update( { k: v for k, v in locals().items() if k in
-          ['newXId', 'CG_HOSTUSER', 'CG_TSBXS', 'BND_MAX', 'pythonbin', ]
+          ['newXId', 'CG_HOSTUSER', 'CG_TSBXS', 'pythonbin', ]
     } )
 
     layer1_cfg = gen_layer1(si, uc, dyncfg)
