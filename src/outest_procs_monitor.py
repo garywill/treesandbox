@@ -104,13 +104,13 @@ def _aliveproc_and_elproc_equal(plv, pel): #plv="proc alive" | pel="proc from ev
     else: return False
 
 
-def _aliveproc_and_seenproc_equal(plv, psn): # plv="proc alive" | psn="proc seen"
-    if not plv.ns or not plv.ns.pid: return False
-    if plv.NSpid[-1] == psn.self_pid \
-    and plv.start_tick == psn.start_tick \
-    and plv.ns.pid == psn.pidns :
-        return True
-    else: return False
+# def _aliveproc_and_seenproc_equal(plv, psn): # plv="proc alive" | psn="proc seen"
+#     if not plv.ns or not plv.ns.pid: return False
+#     if plv.NSpid[-1] == psn.self_pid \
+#     and plv.start_tick == psn.start_tick \
+#     and plv.ns.pid == psn.pidns :
+#         return True
+#     else: return False
 
 
 def _conv_to_seenproc(proc_name, aliveProc, logItem): # 输入的是一对互相符合的aliveProc和logItem条目
@@ -313,12 +313,19 @@ def _write_procs_info_to_file(procsType):
 def outest_wdg(): # 看看那些已经在 procs_wdgsee 列表中的进程还存活吗
     CHK( am_i_outest(), "Only outest can call this")
     _get_and_parse_new_wlog()
-    _loose_update_procsalive() # TODO 必须还要实现对pidfd的poll,否则对进程退出的响应太慢了现在
+    _loose_update_procsalive()
     for proc_name, psn in dict.items(get_procs_wdgsee()):
-        for plv in get_procs_alive():
-            if _aliveproc_and_seenproc_equal(plv, psn):
-                break
-        else:
+        pidfd = psn.pidfd
+        readable, _, wrong = select.select([pidfd], [], [pidfd], 0)
+        if wrong: raise_exit(f'Error when trying to poll pidfd of subp {proc_name}')
+        elif readable:
             log(f'{proc_name} is no longer alive, watchdog terminating sandbox')
             sys.exit()
+
+        # for plv in get_procs_alive():
+        #     if _aliveproc_and_seenproc_equal(plv, psn):
+        #         break
+        # else:
+        #     log(f'{proc_name} is no longer alive, watchdog terminating sandbox')
+        #     sys.exit()
     OutsideServ.one_loop_task()
