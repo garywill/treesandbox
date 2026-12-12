@@ -12,7 +12,7 @@ def wlog(event, me_proc_info=False, **kw_args) :
     #     userns_unpri_p
     #     netns_tun_p (me_proc_info由原进程传递）
     #     bridge_start （不适用me_proc_info，因为NS要改，只能手动）
-    if not (si and si.file_fds and si.file_fds.layerslog_a): return False
+    if not (si and g.ffds and g.ffds.llogs): return False
     kw_args = d(kw_args)
     if kw_args.errmsg: kw_args.errmsg=str(kw_args.errmsg)
     logObj = d(
@@ -27,12 +27,12 @@ def wlog(event, me_proc_info=False, **kw_args) :
         logObj.ns = get_nstypes(f'/proc/self/ns')
 
     try:
-        fcntl.flock(si.file_fds.layerslog_a, fcntl.LOCK_EX)
-        os.write(si.file_fds.layerslog_a, ''.join([json.dumps(logObj), '\n\n']).encode())
+        fcntl.flock(g.ffds.llogs, fcntl.LOCK_EX)
+        os.write(g.ffds.llogs, ''.join([json.dumps(logObj), '\n\n']).encode())
     except Exception as err:
         print_exc()
     finally:
-        fcntl.flock(si.file_fds.layerslog_a, fcntl.LOCK_UN)
+        fcntl.flock(g.ffds.llogs, fcntl.LOCK_UN)
 
 
 class WlogReader():

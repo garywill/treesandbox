@@ -431,10 +431,10 @@ def make_mnt_fill_sbxdir(si, lyrcfg, call_at_begin=None, call_at_buildfs=None, O
 
 
         # fd (procs, subp 文件)
-        si.file_fds = D()
-        si.file_fds.update( d(
+        g.ffds = D()
+        g.ffds.update( d(
             # 沙箱内只fd写，最外层用路径来读
-            layerslog_a = make_file_get_fd('events.layers.log', os.O_WRONLY|os.O_CREAT|os.O_APPEND, 0o644),
+            llogs = make_file_get_fd('events.layers.log', os.O_WRONLY|os.O_CREAT|os.O_APPEND, 0o644),
 
             # RDONLY是因为沙箱内只fd读，仅最外层用路径写
             procs_alive = make_file_get_fd('procs.alive.json', os.O_RDONLY|os.O_CREAT, 0o644),
@@ -448,21 +448,21 @@ def make_mnt_fill_sbxdir(si, lyrcfg, call_at_begin=None, call_at_buildfs=None, O
         Path(f'{si.outest_sbxdir}/procs.heared.json').write_text("{}")
         Path(f'{si.outest_sbxdir}/procs.wdgsee.json').write_text("{}")
 
-        si.subp_log_fds = D()
+        g.subp_log_fds = D()
         for pn in si.all_cmpnnprocs:
-            si.subp_log_fds[pn] = make_file_get_fd(f'subp.{pn}.log', os.O_WRONLY|os.O_CREAT|os.O_APPEND, 0o644)
+            g.subp_log_fds[pn] = make_file_get_fd(f'subp.{pn}.log', os.O_WRONLY|os.O_CREAT|os.O_APPEND, 0o644)
 
 
-        si.oSkt_fds = D()
+        g.oSkt_fds = D()
         for lyr in si.expected_alive_layers:
-            si.oSkt_fds [lyr] = create_socketpair_fds()
+            g.oSkt_fds [lyr] = create_socketpair_fds()
 
 
 
     # 主机写的剪贴板socket
     if si.newXId:
         if call_at_begin:
-            si.fd_clipbdWriterFromHostLsn = create_socket_file_fd('clipbdWriterFromHost.socket')
+            g.fd_clipbdWriterFromHostLsn = create_socket_file_fd('clipbdWriterFromHost.socket')
 
 
     # empty

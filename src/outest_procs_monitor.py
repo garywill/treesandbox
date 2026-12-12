@@ -40,7 +40,7 @@ def outest_init():
     _fd_wr_wdgsee = os.open(f'{si.outest_sbxdir}/procs.wdgsee.json', os.O_WRONLY)
 
     _oPaSkts = d()
-    for lyrn, fdpair in dict.items(si.oSkt_fds):
+    for lyrn, fdpair in dict.items(g.oSkt_fds):
         _oPaSkts[lyrn] = socket.socket(fileno=fdpair.pa)
 
     # 不需等主层启动就发，保证主层收到的第一条信息是这个mainApp的命令
@@ -210,7 +210,7 @@ def _check_bridges_condition_and_do(proc_name, bItem):
             ns_seeto   = get_nstypes(f'/proc/{seeto_pid}/ns')
             PID1, _ = fork( proc_dispname='bridge', loghead=bridge_name, cut_stdin=True,
                            close_fds=True,
-                           close_keep_fds=[si.file_fds.layerslog_a, si.file_fds.procs_wdgsee, pidfd_seefrom,  pidfd_seeto, g.userns_unpri.usernsfd],
+                           close_keep_fds=[g.ffds.llogs, g.ffds.procs_wdgsee, pidfd_seefrom,  pidfd_seeto, g.userns_unpri.usernsfd],
                            set_fds_CLOEXEC=True )
             if PID1 == 0: # 第一个子进程.因为之前创建layer1时unshare过，这里已经是与layer1同pidns
                 # TODO 判断其他ns种类，如果不同，也要setns过去

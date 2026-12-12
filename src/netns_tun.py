@@ -3,7 +3,7 @@ from heads import *
 def create_netns_tun( pasta_custom_args=[] ):
     os.mkfifo(f'{tlcfg.sbxdir_path1}/temp/netns_proc_info.fifo')
     pid, skp = fork(create_socketpair=True, loghead=f'{loghead} netns', proc_dispname='pasta runner', cut_stdin=True,
-                    close_fds=True, close_keep_fds=[si.file_fds.layerslog_a, g.userns_unpri.usernsfd] )
+                    close_fds=True, close_keep_fds=[g.ffds.llogs, g.userns_unpri.usernsfd] )
     if pid == 0: # 子进程
         if not is_dir_inaccessible('/zrootfs'):
             os.unshare(unshrflg(d(mnt=1)))

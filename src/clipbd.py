@@ -9,7 +9,7 @@ class ClipboardSyncer():
     @classmethod
     def init(cls):
         log(f'ClipboardSyncer initializing')
-        cls.socket_fromHostLsn = socket.socket(fileno=si.fd_clipbdWriterFromHostLsn)
+        cls.socket_fromHostLsn = socket.socket(fileno=g.fd_clipbdWriterFromHostLsn)
         cls.socket_fromHostLsn.setblocking(False) # 设置为非阻塞
         cls.socket_fromHostLsn.listen(1)
         cls.inited = True

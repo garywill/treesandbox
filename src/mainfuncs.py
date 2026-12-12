@@ -288,9 +288,9 @@ def layer_run_subp(cmdvec=None, subp_name=None, start_after=None,
             d(  close_fds=True,
                 close_keep_fds=[
                     g.userns_unpri.usernsfd,
-                    si.file_fds.layerslog_a,
-                    si.file_fds.procs_wdgsee,
-                    *( [si.subp_log_fds[subp_name]] if subp_name in dict.keys(si.subp_log_fds) else [] ),
+                    g.ffds.llogs,
+                    g.ffds.procs_wdgsee,
+                    *( [g.subp_log_fds[subp_name]] if subp_name in dict.keys(g.subp_log_fds) else [] ),
                 ]
         ) if not subLayer and not keep_caps else {} )
     )
@@ -329,10 +329,10 @@ def layer_run_subp(cmdvec=None, subp_name=None, start_after=None,
 
         # === 重定向 stdin/out/err  # NOTE 下面可能无法再 log 或 print
         devnull = os.open('/dev/null', os.O_RDWR)
-        if subp_name in dict.keys(si.subp_log_fds):
+        if subp_name in dict.keys(g.subp_log_fds):
             os.dup2(devnull, 0) if not stdin else None
-            os.dup2(si.subp_log_fds[subp_name], 1) if not stdout else None
-            os.dup2(si.subp_log_fds[subp_name], 2) if not stderr else None
+            os.dup2(g.subp_log_fds[subp_name], 1) if not stdout else None
+            os.dup2(g.subp_log_fds[subp_name], 2) if not stderr else None
         os.dup2(devnull, 0) if stdin  is False else None
         os.dup2(devnull, 1) if stdout is False else None
         os.dup2(devnull, 2) if stderr is False else None

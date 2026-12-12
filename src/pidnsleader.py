@@ -78,7 +78,7 @@ class PidnsleaderListener():
     @classmethod
     def i_am_pidnsleader(cls):
         cls.I_AM_PIDNSLEADER=True
-        cls.oChdSkt = socket.socket(fileno=si.oSkt_fds[tlcfg.layer_name].chd)
+        cls.oChdSkt = socket.socket(fileno=g.oSkt_fds[tlcfg.layer_name].chd)
     @classmethod
     def readmsg_from_outest(cls):
         ready, _, wrong = select.select([cls.oChdSkt], [], [cls.oChdSkt], 0)
@@ -93,19 +93,19 @@ def D_cont_dn(obj):
 
 def get_procs_alive() -> list:
     if am_i_outest():  return OG.procs_alive
-    else: return [dn(x) for x in read_all_from_fd_then_jsonloads(si.file_fds.procs_alive) ]
+    else: return [dn(x) for x in read_all_from_fd_then_jsonloads(g.ffds.procs_alive) ]
 
 def get_procs_seen():
     if am_i_outest():  return OG.procs_seen
-    else: return D_cont_dn(read_all_from_fd_then_jsonloads(si.file_fds.procs_seen) )
+    else: return D_cont_dn(read_all_from_fd_then_jsonloads(g.ffds.procs_seen) )
 
 def get_procs_heared():
     if am_i_outest():  return OG.procs_heared
-    else: return D_cont_dn(read_all_from_fd_then_jsonloads(si.file_fds.procs_heared) )
+    else: return D_cont_dn(read_all_from_fd_then_jsonloads(g.ffds.procs_heared) )
 
 def get_procs_wdgsee():
     if am_i_outest():  return OG.procs_wdgsee
-    else: return D_cont_dn(read_all_from_fd_then_jsonloads(si.file_fds.procs_wdgsee) )
+    else: return D_cont_dn(read_all_from_fd_then_jsonloads(g.ffds.procs_wdgsee) )
 
 
 
