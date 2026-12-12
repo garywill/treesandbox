@@ -167,6 +167,9 @@ def start_lyrs_recursive_jobs(si, layer1_cfg): # 这是给最外层启动时把l
     recursive_valid_lyrs(si, layer1_cfg)
 
 
+# 检查层的配置是否合规
+# 去除None
+# 如果发现 dev_shell user_shell, 则去除子层
 def recursive_lyrs_jobs(si, cfg, parent_cfg, used_layer_names): # cfg：要处理的层， parent_cfg : 其父层
     # 计算本层深度
     cfg.depth = parent_cfg.depth + 1 if parent_cfg is not None else 1
@@ -279,10 +282,16 @@ def recursive_lyrs_jobs(si, cfg, parent_cfg, used_layer_names): # cfg：要处�
         recursive_lyrs_jobs(si, sublyr_cfg, cfg, used_layer_names)
 
 
+
+# 检查层名是否重复, 检查subp名是否重复
+# 检查主层或同类的辅助进程层是否有重复
+# 把特殊层、所有层 的名字加到si
+# 检查subp条目是否有 subp_name ， 和名字和合法性
 def recursive_valid_lyrs(si, layer1_cfg):
     used_proc_names = []
     si.all_layers = []
     si.specialLyrs = d()
+    si.all_cmpnnprocs = []
     def _recr(cfg):
         nonlocal used_proc_names
         CHK( cfg.layer_name not in used_proc_names, f"Name {cfg.layer_name} is duplicated")
@@ -303,6 +312,7 @@ def recursive_valid_lyrs(si, layer1_cfg):
             for x in resv_name_prefix:
                 CHK( not subpItem.subp_name.startswith(x), f"Subprocess name {subpItem.subp_name} starting with '{x}' is invalid {subpItem}")
             used_proc_names.append(subpItem.subp_name)
+            si.all_cmpnnprocs.append(subpItem.subp_name)
 
         if cfg.user_shell: used_proc_names.append('user_shell')
         if cfg.dev_shell: used_proc_names.append('dev_shell')
@@ -438,9 +448,8 @@ def make_mnt_fill_sbxdir(si, lyrcfg, call_at_begin=None, call_at_buildfs=None, O
         Path(f'{si.outest_sbxdir}/procs.wdgsee.json').write_text("{}")
 
         si.subp_log_fds = D()
-        for pn in si.expected_alive_procs:
-            if not (pn in ['user_shell','dev_shell','mainApp'] or pn.startswith('layer') ):
-                si.subp_log_fds[pn] = make_file_get_fd(f'subp.{pn}.log', os.O_WRONLY|os.O_CREAT|os.O_APPEND, 0o644)
+        for pn in si.all_cmpnnprocs:
+            si.subp_log_fds[pn] = make_file_get_fd(f'subp.{pn}.log', os.O_WRONLY|os.O_CREAT|os.O_APPEND, 0o644)
 
 
         si.oSkt_fds = D()
