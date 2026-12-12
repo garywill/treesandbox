@@ -77,7 +77,8 @@ def main(lyrcfg_in):
         reg_cleanup_func(cleanup_outest) # 顶层父进程注册清理函数
         save_terminal_attr()
 
-        make_mnt_fill_sbxdir(si, layer1_cfg, call_at_begin=True, OG=OG)
+        make_mnt_fill_sbxdir(si, layer1_cfg, call_at_begin=True, OG=OG) # 会改写si
+        si.be_rdonly()
         log(f"Create new instance of sandbox. Info dir: {si.outest_sbxdir}")
         log(f"cgroup: {si.CG_SBX}")
         tlcfg.sbxdir_path0 = si.outest_sbxdir
@@ -128,7 +129,7 @@ def main(lyrcfg_in):
 
         is_outest = None
 
-        if tlcfg.depth == 1: dict.clear(OG)
+        if tlcfg.depth == 1: dict.clear(OG) ; OG.be_rdonly()
         else: CHK( not OG, "OG should be empty here")
 
         return main2(skp_lyfk)
