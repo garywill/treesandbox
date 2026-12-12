@@ -34,7 +34,7 @@ def create_userns_unpri():
             usernsino = os.stat(f'/proc/{pid}/ns/user').st_ino,
         )
         set_fd_keep_on_exec(result.pidfd, False)
-        set_fd_keep_on_exec(result.usernsfd, True)
+        set_fd_keep_on_exec(result.usernsfd, True) # TODO 等以后搞overlayfs了可能就要两个不同的非特权子userns, 到时要改
 
         skp.pa_send(BS.SetYouUidUserDone)
         return result

@@ -247,6 +247,7 @@ def main2(skp_lyfk):
         sys.exit()
 
 # 子层、dev_shell, user_shell, 辅助进程， mainApp, mainApp_x 都通过这个来启动
+# 不通过这个的：桥 、 userns_unpri , netns_tun
 def layer_run_subp(cmdvec=None, subp_name=None, start_after=None,
                    keep_caps=False, # True 全部 | False 全丢 | 字符串 部分
                    stdin=None, stdout=None, stderr=None,
@@ -343,6 +344,9 @@ def layer_run_subp(cmdvec=None, subp_name=None, start_after=None,
             return 0, None
     else: # 原进程
         skp_spfk.pa_recv(1, 2, BS.IChdBorn)
+        if not mainApp:
+            pidfd = os.pidfd_open(pid)
+            set_fd_keep_on_exec(pidfd, False)
         if no_wait:
             for _ in range(2): skp_spfk.pa_send(BS.YouChdGo);
             skp_spfk.close() ; skp_spfk = None
