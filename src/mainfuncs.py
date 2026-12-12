@@ -237,6 +237,8 @@ def main2(skp_lyfk):
          **(d(is_mainlyr=True) if tlcfg.is_mainlyr else {}),
          **(d(is_semitruCmpannLyr=True) if tlcfg.is_semitruCmpannLyr else {}),
     )
+    if tlcfg.layer_name in si.expected_alive_layers:
+        wait_outest_take_pidfd(tlcfg.layer_name)
 
     if not tlcfg.unshare_pid:
         fds_to_keep = [skp._skt_pa.fileno() for _,skp in inprepare_children]
@@ -302,15 +304,14 @@ def layer_run_subp(cmdvec=None, subp_name=None, start_after=None,
         wait_for_startAfters(start_after) # NOTE 必须在wlog之前等待
 
         # NOTE 必须在等待那些等待条件满足之后才发wlog
-        wlog('subp_start', me_proc_info=True,
-                **( d(cmdvec=cmdvec) if cmdvec else {} ),
-                **( d(
-                    ready_proc_name=subp_name,
-                    pidns_depth=tlcfg.pidns_depth,
-                    pidns_tree=tlcfg.pidns_tree,
-                    ) if not subLayer else {}
-                ),
+        wlog('subp_starter', me_proc_info=True,
+            **({("ready_proc_name" if not subLayer else "newLayer") : subp_name} ), #新层在main2()中layer_booted事件中才让最外层正式记录，这里只需要非正式
+            **(d(pidns_depth=tlcfg.pidns_depth, pidns_tree=tlcfg.pidns_tree) if not subLayer else {}), # 新层是由新层的具体配置才知道pidns深度，这wlog不描述
+            **( d(cmdvec=cmdvec) if cmdvec else {} ),
         )
+        if subp_name in si.expected_alive_procs \
+        and not subLayer: # 子层由main2()中事件来等待
+            wait_outest_take_pidfd(subp_name)
 
         if subLayer:    startTip = f'Starting sublayer {subLayer}'
         elif dev_shell: startTip = 'Starting dev_shell'

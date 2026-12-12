@@ -15,6 +15,16 @@ def unshrflg(unshr_cfg):
     return unshr_flg
 
 
+def wait_outest_take_pidfd(subp_name):
+    t0 = time.monotonic()
+    while time.monotonic() < t0 + TOUT_WAIT_PIDFD:
+        time.sleep(0.1)
+        wdgsee_list = d( read_all_from_fd_then_jsonloads(si.file_fds.procs_wdgsee) )
+        # log(f"Waiting for {subp_name}'s pidfd. Current wdgsee list: {wdgsee_list}")
+        if wdgsee_list[subp_name] and wdgsee_list[subp_name].pidfd :
+            break
+    else:
+        raise_exit(f'Timeout when waiting for outest to take pidfd of subp {subp_name}')
 
 
 def run_a_cmd(cmdv, print_output=False):

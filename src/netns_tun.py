@@ -62,7 +62,9 @@ def create_netns_tun( pasta_custom_args=[] ):
             self_pid=netns_proc_info.self_pid,
             start_tick=netns_proc_info.start_tick,
             ns=ns_netns_proc,
+            # 不放pidns_depth或pidns_tree了，因为它在pasta的ns下，难描述
         )
+        wait_outest_take_pidfd('netns_tun')
         set_fd_keep_on_exec(result.pidfd, False)
         set_fd_keep_on_exec(result.netnsfd, True)
 

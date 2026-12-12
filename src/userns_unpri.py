@@ -19,6 +19,7 @@ def create_userns_unpri():
              ready_proc_name='userns_unpri',
              pidns_depth=tlcfg.pidns_depth, pidns_tree=tlcfg.pidns_tree,
         )
+        wait_outest_take_pidfd('userns_unpri')
         execvp('sleep', [f"{si.sandbox_name}_userns" ,  'infinity'])
         raise_exit('exec sleep failed') # exec后不应该到这里
     else: # 原进程

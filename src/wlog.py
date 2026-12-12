@@ -8,7 +8,7 @@ def wlog(event, me_proc_info=False, **kw_args) :
     # event的可能取值：
     #     error
     #     layer_booted
-    #     subp_start
+    #     subp_starter
     #     userns_unpri_p
     #     netns_tun_p (me_proc_info由原进程传递）
     #     bridge_start （不适用me_proc_info，因为NS要改，只能手动）
@@ -16,9 +16,9 @@ def wlog(event, me_proc_info=False, **kw_args) :
     kw_args = d(kw_args)
     if kw_args.errmsg: kw_args.errmsg=str(kw_args.errmsg)
     logObj = d(
-        logger = loghead or tlcfg.layer_name if tlcfg else '',
         event = event,
-        **kw_args
+        **kw_args,
+        logger = loghead or tlcfg.layer_name if tlcfg else '',
     )
     if me_proc_info:
         logObj.self_pid=os.getpid()

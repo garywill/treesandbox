@@ -26,6 +26,9 @@ PERIOD_OUTEST_LOOP = 0.2
 # outest空闲时更新alive进程列表的时间间隔
 T_ITV_IDLE_UPDATE_ALIVE_PROCS = 2
 
+# 子层产生subp后，等待最外层拿到subp的pidfd的超时时间
+TOUT_WAIT_PIDFD = 5
+
 # 剪贴板操作超时时间
 TOUT_CLIPBD = 0.5
 # 剪贴板任务间隔（ NOTE 间隔要够大，比其超时时间大）

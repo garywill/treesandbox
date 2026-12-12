@@ -240,6 +240,7 @@ def _check_bridges_condition_and_do(proc_name, bItem):
                          start_tick=start_tick,
                          ns=ns,
                     )
+                    wait_outest_take_pidfd(bridge_name)
                     close_3ge_fds(keep_fds=[g.userns_unpri.usernsfd])
                     os.setns(g.userns_unpri.usernsfd, unshrflg(d(user=1))) # 在这之后无法setns NOTE 在这之前应该关闭重要fd
 
@@ -249,6 +250,7 @@ def _check_bridges_condition_and_do(proc_name, bItem):
                     errmsg = f'Bridge exec unsuccessful {bItem}'
                     # wlog('error', errmsg=errmsg) # fd已关闭，无法wlog('error')
                     raise_exit(errmsg, no_cleanup=True)
+
                 # 第一个子进程
                 # log('First child process exiting')
                 os._exit(0)
