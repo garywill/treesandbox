@@ -21,7 +21,7 @@ def create_netns_tun( pasta_custom_args=[] ):
             libc = ctypes.CDLL(ctypes.util.find_library("c"), use_errno=True)
             PR_SET_PDEATHSIG = 1 ; libc.prctl(PR_SET_PDEATHSIG, signal.SIGKILL)
             output = dict()
-            output["self_see_pid"] = os.getpid()
+            output["self_pid"] = os.getpid()
             output["ns"] = dict(net=os.stat('/proc/self/ns/net').st_ino, pid=os.stat('/proc/self/ns/pid').st_ino)
             output["start_tick"] = open('/proc/self/stat').read().split(') ')[-1].split(' ')[22-1-2]
             pathlib.Path('/{tlcfg.sbxdir_path1}/temp/netns_proc_info.fifo').write_text( json.dumps(output) )
@@ -45,7 +45,7 @@ def create_netns_tun( pasta_custom_args=[] ):
             if os.access(f'/proc/{x}/ns', os.R_OK|os.X_OK) : ns_x = get_nstypes(f'/proc/{x}/ns')
             else: continue
             if ns_x.pid == netns_proc_info.ns.pid \
-            and get_NSpid_arr(f'/proc/{x}/status')[-1] == netns_proc_info.self_see_pid \
+            and get_NSpid_arr(f'/proc/{x}/status')[-1] == netns_proc_info.self_pid \
             and get_start_tick(f'/proc/{x}/stat') == netns_proc_info.start_tick :
                 pid_netns = x ;
                 ns_netns_proc = ns_x
@@ -59,7 +59,7 @@ def create_netns_tun( pasta_custom_args=[] ):
             netnsino = os.stat(f'/proc/{pid_netns}/ns/net').st_ino,
         )
         wlog('netns_tun_p', ready_proc_name='netns_tun',
-            self_see_pid=netns_proc_info.self_see_pid,
+            self_pid=netns_proc_info.self_pid,
             start_tick=netns_proc_info.start_tick,
             ns=ns_netns_proc,
         )

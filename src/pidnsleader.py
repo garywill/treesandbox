@@ -3,7 +3,7 @@ import g  # 全局变量
 
 
 
-# 「self_see_pid, start_tick, pidns(inode) = 必备认证3要素」 。仅那些能从主机读出ns目录的可以认证
+# 「self_pid, start_tick, pidns(inode) = 必备认证3要素」 。仅那些能从主机读出ns目录的可以认证
 class OutestProcsMonitor:
     I_AM_OUTEST=None
     @classmethod
@@ -11,7 +11,7 @@ class OutestProcsMonitor:
         cls.I_AM_OUTEST=True
         cls.procs_alive = [] # 最外层从主机/proc中读出的。NSpid, start_tick, ns(含各类，但可能无)， cmdvec
         cls.procs_heared = D() # 收到过WLOG且WLOG带ready_proc_name, 但由于可能太快结束，不一定被alive捉到，那样就不进入seen. 格式为WLOG的内容
-        cls.procs_seen = D() # WLOG收到信息并与alive对比上后的，NSpid(来自alive), 「self_see_pid, start_tick, pidns(inode) = 必备认证3要素」。可能来自WLOG的pidns_tree, pidns_depth
+        cls.procs_seen = D() # WLOG收到信息并与alive对比上后的，NSpid(来自alive), 「self_pid, start_tick, pidns(inode) = 必备认证3要素」。可能来自WLOG的pidns_tree, pidns_depth
         cls.procs_wdgsee = D() # 格式同seen, 但只收录需要保活的
         cls.logs_should_match_soon = []
         cls.fd_wr_alive = os.open(f'{si.outest_sbxdir}/procs.alive.json', os.O_WRONLY)
@@ -51,7 +51,7 @@ class OutestProcsMonitor:
     @classmethod
     def aliveproc_and_elproc_equal(cls, plv, pel): #plv="proc alive" | pel="proc from event log"
         if not plv.ns or not plv.ns.pid or not pel.ns or not pel.ns.pid : return False
-        if plv.NSpid[-1] == pel.self_see_pid \
+        if plv.NSpid[-1] == pel.self_pid \
         and plv.start_tick == pel.start_tick \
         and plv.ns.pid == pel.ns.pid:
             return True
@@ -59,7 +59,7 @@ class OutestProcsMonitor:
     @classmethod
     def aliveproc_and_seenproc_equal(cls, plv, psn): # plv="proc alive" | psn="proc seen"
         if not plv.ns or not plv.ns.pid: return False
-        if plv.NSpid[-1] == psn.self_see_pid \
+        if plv.NSpid[-1] == psn.self_pid \
         and plv.start_tick == psn.start_tick \
         and plv.ns.pid == psn.pidns :
             return True
@@ -72,7 +72,7 @@ class OutestProcsMonitor:
             pidns_depth = logItem.pidns_depth,
             start_tick = logItem.start_tick,
             pidns = logItem.ns.pid,
-            self_see_pid = logItem.self_see_pid,
+            self_pid = logItem.self_pid,
         )
     @classmethod
     def sbx_exit_broadcast(cls):
@@ -165,7 +165,7 @@ class OutestProcsMonitor:
                         ns.user = OG.userns_unpri.usernsino
                         wlog('subp_start',
                              ready_proc_name=bridge_name ,
-                             self_see_pid=mypid,
+                             self_pid=mypid,
                              start_tick=start_tick,
                              ns=ns,
                         )

@@ -12,7 +12,7 @@ def wlog(event, me_proc_info=False, **kw_args) :
         **kw_args
     )
     if me_proc_info:
-        logObj.self_see_pid=os.getpid()
+        logObj.self_pid=os.getpid()
         logObj.start_tick=get_start_tick('/proc/self/stat')
         logObj.ns = get_nstypes(f'/proc/self/ns')
     try:
