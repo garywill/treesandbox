@@ -266,10 +266,14 @@ def daemon_outest():
     OutestProcsMonitor.i_am_outest()
 
     t0 = time.monotonic()
+    if OG.uc.gui not in ['xpra', 'xpra-weston-xwayland'] :
+        T = T_ALL_SUBPS_SHOULD_STARTUP_COMPLETE_1
+    else:
+        T = T_ALL_SUBPS_SHOULD_STARTUP_COMPLETE_2
     while True:
         OutestProcsMonitor.wdg()
 
-        if time.monotonic() >= t0 + (10 if OG.uc.gui not in ['xpra', 'xpra-weston-xwayland'] else 60):
+        if time.monotonic() >= t0 + T:
             A = set(dict.keys(get_procs_heared() ))
             B = set(si.expected_alive_procs) # TODO 区分expected_heared_procs , 应用 noWdg=1选项给subprocs
             if not B.issubset(A):
@@ -279,7 +283,7 @@ def daemon_outest():
 
         if not exist_childtree(): sys.exit()
 
-        time.sleep(0.2)
+        time.sleep(PERIOD_OUTEST_LOOP)
 
 
 
@@ -289,7 +293,7 @@ def daemon_pidnsleader():
     global lasttick_havechd , lasttick_clipbd
     CHK( os.getpid() == 1, f"{tlcfg.layer_name} detected its own PID is not 1 (should be 1)")
     PidnsleaderListener.i_am_pidnsleader()
-    PERIOD = 0.2
+    PERIOD = PERIOD_PIDNSLEADER_LOOP
     while True:
         if g.sig_say_exit: sys.exit()
 
@@ -314,7 +318,7 @@ def daemon_pidnsleader():
                     if time.monotonic() > lasttick_havechd+si.idleKeepSbxTime: sys.exit()
 
         for taskItem in (tlcfg.daemon_tasks or []):
-            if taskItem.task == 'sync_clipbd' and time.monotonic() > lasttick_clipbd + 1.5: # NOTE 间隔要够大，比其超时时间大
+            if taskItem.task == 'sync_clipbd' and time.monotonic() > lasttick_clipbd + T_CLIPBD_ITV: # NOTE 间隔要够大，比其超时时间大
                 ClipboardSyncer.one_loop_task()
                 lasttick_clipbd = time.monotonic()
 

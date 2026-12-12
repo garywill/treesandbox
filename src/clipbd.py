@@ -51,7 +51,7 @@ class ClipboardSyncer():
         def timeout_handler(signum, frame):
             warn_exit(f'Timeout while syncing sandbox clipboard to host, giving up', no_cleanup=True)
         signal.signal(signal.SIGALRM, timeout_handler)
-        signal.setitimer(signal.ITIMER_REAL, 0.5) # 设置超时
+        signal.setitimer(signal.ITIMER_REAL, TOUT_CLIPBD) # 设置超时
 
         sandbox_clipbd_data = cls.read_clipboard(si.newXId)
         if not isinstance(sandbox_clipbd_data, bytes):
@@ -88,7 +88,7 @@ class ClipboardSyncer():
                     try: data = proc.stdout.read(8192)
                     except Exception as err: try_showerr(lambda: proc.kill() ) ; log_warn(err) ; return False
                     if not data: # 已读完
-                        try: proc.wait(timeout=1)
+                        try: proc.wait(timeout=TOUT_CLIPBD)
                         except subprocess.TimeoutExpired:
                             log_warn('Pipe ended, but timeout while waiting for xsel process to exit'); return False
                         if proc.returncode == 0:
@@ -114,7 +114,7 @@ class ClipboardSyncer():
                 preexec_fn=subprocess_preexec, close_fds=True, restore_signals=True,
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             )
-            stdout, stderr = proc.communicate(input=data, timeout=0.5)
+            stdout, stderr = proc.communicate(input=data, timeout=TOUT_CLIPBD)
             if proc.returncode != 0:
                 # 捕获到错误，打印返回码和输出信息
                 log_warn(f'xsel failed with return code {proc.returncode}. stdout: "{stdout.decode()}", stderr: "{stderr.decode()}"')
@@ -129,7 +129,7 @@ class ClipboardSyncer():
         def timeout_handler(signum, frame):
             warn_exit(f'Timeout while receiving data, giving up', no_cleanup=True)
         signal.signal(signal.SIGALRM, timeout_handler)
-        signal.setitimer(signal.ITIMER_REAL, 0.5) # 设置超时
+        signal.setitimer(signal.ITIMER_REAL, TOUT_CLIPBD) # 设置超时
         client_sock, _ = cls.socket_fromHostLsn.accept()
         data = b''
         try:
