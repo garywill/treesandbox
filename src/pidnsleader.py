@@ -93,7 +93,7 @@ def D_cont_dn(obj):
 
 def get_procs_alive() -> list:
     if g.I_AM_OUTEST:  return g.procs_alive
-    else: return [dn(x) in read_all_from_fd_then_jsonloads(si.file_fds.procs_alive) ] # TODO NOTE bug x 未定义
+    else: return [dn(x) for x in read_all_from_fd_then_jsonloads(si.file_fds.procs_alive) ]
 
 def get_procs_seen():
     if g.I_AM_OUTEST:  return g.procs_seen
@@ -106,6 +106,10 @@ def get_procs_heared():
 def get_procs_wdgsee():
     if g.I_AM_OUTEST:  return g.procs_wdgsee
     else: return D_cont_dn(read_all_from_fd_then_jsonloads(si.file_fds.procs_wdgsee) )
+
+def get_procs_permited() -> list:
+    if g.I_AM_OUTEST:  return g.procs_permited
+    else: return [x for x in read_all_from_fd_then_jsonloads(si.file_fds.procs_permited) ]
 
 
 
